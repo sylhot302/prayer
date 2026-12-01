@@ -319,13 +319,13 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 
 <script type="module">
 import {pickVerses,prayerTemplates} from './library.js';
-import {initCloud,cloudConfigured} from './cloud.js';
 (function(){
 'use strict';
 /* ---------- 상태 ---------- */
 const LS_KEY='prayer-reminder-v1';
 const DEFAULT={theme:'sun',sender:'',times:['07:00','12:00','21:00'],prayers:[],shown:{},slotDone:{},updatedAt:0};
 let state=JSON.parse(JSON.stringify(DEFAULT));
+let cloudState='loading';function cloudConfigured(){return cloudState==='on';}
 let cloud=null, user=null, cloudTimer=null, cloudBusy=false, cloudPending=false;
 function loadLocal(){try{const s=localStorage.getItem(LS_KEY);if(s)return JSON.parse(s);}catch(e){}return null;}
 function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
@@ -354,7 +354,7 @@ const inApp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAge
 function renderAccount(){
   const box=document.getElementById('acctBox');if(!box)return;box.textContent='';
   const banner=document.getElementById('loginBanner');
-  if(!cloudConfigured()){box.appendChild(el('div',{class:'note',text:'로그인 기능이 아직 켜지지 않았어요. 기도제목은 이 기기에만 저장돼요.'}));if(banner)banner.classList.add('hide');return;}
+  if(!cloudConfigured()){const msg=cloudState==='loading'?'로그인 기능을 불러오는 중이에요…':cloudState==='fail'?'로그인 기능을 불러오지 못했어요. 인터넷을 확인해 주세요. 기도제목은 이 기기에 저장돼요.':'로그인 기능이 아직 켜지지 않았어요. 기도제목은 이 기기에만 저장돼요.';box.appendChild(el('div',{class:'note',text:msg}));if(banner)banner.classList.add('hide');return;}
   if(user){
     if(banner)banner.classList.add('hide');
     box.appendChild(el('div',{class:'serif',style:'font-weight:800',text:(user.displayName||user.email||'내 계정')+'으로 로그인됨'}));
@@ -771,7 +771,7 @@ applyTheme();sortTimes();renderToday();renderSuggest();
 loadPhoto(0);
 setInterval(tick,15000);setTimeout(tick,1500);
 renderAccount();
-if(cloudConfigured()){initCloud(onUser,e=>{const m=authMsg(e);if(m)toast(m);}).then(c=>{cloud=c;renderAccount();}).catch(()=>{const b=document.getElementById('acctBox');if(b){b.textContent='';b.appendChild(el('div',{class:'note',text:'로그인 기능을 불러오지 못했어요. 인터넷을 확인해 주세요. 기도제목은 이 기기에 저장돼요.'}));}});}
+import('./cloud.js').then(m=>{if(!m.cloudConfigured()){cloudState='off';renderAccount();return;}cloudState='on';renderAccount();return m.initCloud(onUser,e=>{const mm=authMsg(e);if(mm)toast(mm);}).then(c=>{cloud=c;renderAccount();});}).catch(()=>{cloudState='fail';cloud=null;renderAccount();});
 })();
 </script>
 </body>
