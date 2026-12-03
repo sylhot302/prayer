@@ -84,6 +84,9 @@ export async function initCloud(onUser, onError) {
       return s.exists() ? s.data() : null;
     },
     save(uid, data) { return F.setDoc(F.doc(db, 'prayer_users', uid), data); },
+    watch(uid, cb) {
+      return F.onSnapshot(F.doc(db, 'prayer_users', uid), s => { if (!s.metadata.hasPendingWrites) cb(s.exists() ? s.data() : null); }, () => {});
+    },
 
     // 사용자 수 집계: 이름·기도 내용 없이 숫자만
     async ping(info) {
