@@ -7,12 +7,13 @@
 <title>마음에 새긴 기도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Single+Day&family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700&family=Diphylleia&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
 :root{
   --bg:#F5EFE6; --paper:#FFFCF6; --ink:#3D322B; --muted:#7E6F62; --line:#E6DBCB;
   --accent:#9C5B3B; --accent-soft:#F2E3D4; --sage:#6F7F64; --sage-soft:#E5EADD;
-  --hand:'Nanum Pen Script',cursive; --fade0:rgba(245,239,230,0); --fade1:rgba(245,239,230,.88); --nav-bg:rgba(245,239,230,.96); --serif:'Nanum Myeongjo',serif; --sans:'Noto Sans KR',system-ui,sans-serif;
+  --hand:'Pretendard','Noto Sans KR',sans-serif; --hs:0.7; --hw:700; --hls:-0.3px; --fade0:rgba(245,239,230,0); --fade1:rgba(245,239,230,.88); --nav-bg:rgba(245,239,230,.96); --serif:'Gowun Batang',serif; --sans:'Noto Sans KR',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%;word-break:keep-all}
@@ -21,15 +22,15 @@ button{cursor:pointer}
 a{color:var(--accent)}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 120px}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-.brand{font-family:var(--hand);font-size:32px;line-height:1;color:var(--ink)}
+.brand{font-family:var(--hand);font-size:calc(32px*var(--hs));font-weight:var(--hw);letter-spacing:var(--hls);line-height:1;color:var(--ink)}
 .date{font-size:13px;color:var(--muted)}
 .hand{font-family:var(--hand)}
 .serif{font-family:var(--serif)}
 h1{font-family:var(--serif);font-size:28px;line-height:1.4;margin:4px 0 0;font-weight:800;letter-spacing:-0.5px}
 h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .sec-head{display:flex;align-items:baseline;gap:10px;margin:30px 2px 12px}
-.sec-head .hand{font-size:22px;color:var(--accent)}
-.step{font-family:var(--hand);font-size:22px;color:var(--accent);margin:0}
+.sec-head .hand{font-size:calc(22px*var(--hs));font-weight:var(--hw);color:var(--accent)}
+.step{font-family:var(--hand);font-size:calc(22px*var(--hs));font-weight:var(--hw);color:var(--accent);margin:0}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
@@ -54,7 +55,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .hero{position:relative;border-radius:30px;overflow:hidden;min-height:360px;background:#E9DCC9 center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--fade0) 22%,var(--fade1) 68%,var(--bg) 100%)}
 .hero-in{position:relative;padding:24px 24px 22px}
-.hero-title{font-family:var(--hand);font-size:42px;line-height:1.05;color:var(--ink);margin:2px 0 14px;text-shadow:0 0 18px var(--bg),0 0 6px var(--bg)}
+.hero-title{font-family:var(--hand);font-size:calc(42px*var(--hs));font-weight:var(--hw);letter-spacing:var(--hls);line-height:1.05;color:var(--ink);margin:2px 0 14px;text-shadow:0 0 18px var(--bg),0 0 6px var(--bg)}
 .hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hero-next{font-size:13px;color:var(--muted)}
 .hero-time{font-family:var(--serif);font-size:34px;font-weight:800;letter-spacing:-0.5px;line-height:1.1}
@@ -64,7 +65,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .slot.done i{background:var(--accent)}
 .list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .pcard{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 18px 12px;display:flex;flex-direction:column;gap:6px}
-.pcard .who{font-family:var(--hand);font-size:25px;line-height:1}
+.pcard .who{font-family:var(--hand);font-size:calc(25px*var(--hs));font-weight:var(--hw);line-height:1}
 .pcard .title{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.55}
 .pcard .verse{font-family:var(--serif);font-size:14px;color:var(--muted);line-height:1.7;padding-left:12px;border-left:2px solid var(--accent-soft)}
 .dday{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
@@ -72,7 +73,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .pcard .acts button{height:38px;padding:0 10px;border:none;background:transparent;font-size:13px;color:var(--muted)}
 .pcard .acts button:first-child{color:var(--accent);font-weight:700}
 .empty{text-align:center;padding:36px 20px;background:var(--paper);border:1px solid var(--line);border-radius:22px}
-.empty .hand{font-size:30px}
+.empty .hand{font-size:calc(30px*var(--hs));font-weight:var(--hw)}
 .empty p{margin:6px 0 16px}
 /* 쓰기 */
 .verse-opt{width:100%;text-align:left;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--paper);display:flex;gap:12px;align-items:flex-start}
@@ -81,7 +82,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .verse-opt.on .dot{background:var(--accent);box-shadow:inset 0 0 0 4px #fff}
 .verse-opt .vt{font-family:var(--serif);font-size:16px;line-height:1.7}
 .verse-opt .vr{font-size:13px;color:var(--muted);margin-top:4px}
-.verse-opt .vw{font-family:var(--hand);font-size:19px;color:var(--accent);margin-top:2px}
+.verse-opt .vw{font-family:var(--hand);font-size:calc(19px*var(--hs));color:var(--accent);margin-top:2px}
 .sugs{display:flex;flex-direction:column;gap:8px}
 .sug{text-align:left;padding:13px 15px;border-radius:16px;border:1px solid var(--line);background:var(--paper);font-family:var(--serif);font-size:14px;line-height:1.7}
 .sug .tag{display:inline-block;font-family:var(--sans);font-size:11px;padding:2px 8px;border-radius:999px;margin-right:6px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
@@ -92,7 +93,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 /* 카드 */
 .canvas-box{background:#EAE0D2;border-radius:26px;padding:18px;display:flex;justify-content:center}
 #cardCanvas{width:100%;max-width:430px;height:auto;border-radius:6px;box-shadow:0 14px 34px rgba(60,40,20,.18);background:#fff}
-.label{font-family:var(--hand);font-size:22px;color:var(--ink);margin:6px 2px -4px}
+.label{font-family:var(--hand);font-size:calc(22px*var(--hs));font-weight:var(--hw);color:var(--ink);margin:6px 2px -4px}
 .tpls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:520px){.tpls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tpl{padding:0;border:2px solid transparent;border-radius:10px;background:none;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:11px;color:var(--muted)}
@@ -104,10 +105,8 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph.on{border-color:var(--ink)}
 .ph.up{background:var(--paper);border:1.5px dashed #B9A894;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);gap:2px;cursor:pointer}
-.fontchip[data-f="pen"]{font-family:'Nanum Pen Script';font-size:21px}
-.fontchip[data-f="myeongjo"]{font-family:'Nanum Myeongjo'}
-.fontchip[data-f="gaegu"]{font-family:'Gaegu';font-size:16px}
-.fontchip[data-f="song"]{font-family:'Song Myung'}
+.fontrow{display:flex;flex-wrap:wrap;gap:8px}
+.fontchip{height:42px}
 .swatch{width:34px;height:34px;border-radius:50%;border:1px solid #D9CDBB;padding:0}
 .swatch.on{outline:2px solid var(--ink);outline-offset:2px}
 /* 메뉴 */
@@ -123,11 +122,11 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .modal-head{position:relative;height:190px;background:#E9DCC9 center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 24px}
 .modal-head::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,252,246,0) 20%,rgba(255,252,246,.95) 100%)}
 .modal-head .t1{position:relative;font-size:13px;color:var(--muted)}
-.modal-head .t2{position:relative;font-family:var(--hand);font-size:40px;line-height:1.05}
+.modal-head .t2{position:relative;font-family:var(--hand);font-size:calc(40px*var(--hs));font-weight:var(--hw);line-height:1.05}
 .modal-list{list-style:none;margin:0;padding:4px 22px}
 .modal-list li{display:flex;gap:12px;padding:14px 2px;border-bottom:1px dashed var(--line);align-items:flex-start}
 .modal-list input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
-.modal-list .mw{font-family:var(--hand);font-size:22px;line-height:1}
+.modal-list .mw{font-family:var(--hand);font-size:calc(22px*var(--hs));font-weight:var(--hw);line-height:1}
 .modal-list .mt{font-family:var(--serif);font-size:15px;font-weight:700;display:block;margin-top:4px}
 .modal-list .mv{font-family:var(--serif);font-size:13px;color:var(--muted);line-height:1.6;display:block;margin-top:3px}
 .modal-acts{display:flex;gap:10px;padding:14px 22px 22px}
@@ -143,7 +142,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 @media(min-width:700px){.themes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .theme{padding:0;border:2px solid transparent;border-radius:18px;overflow:hidden;background:var(--paper);text-align:left;display:flex;flex-direction:column}
 .theme .ti{height:110px;background:#ddd center/cover no-repeat;position:relative}
-.theme .ti b{position:absolute;left:8px;bottom:6px;font-family:var(--hand);font-weight:400;font-size:24px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.72)}
+.theme .ti b{position:absolute;left:8px;bottom:6px;font-family:var(--hand);font-weight:var(--hw);font-size:calc(24px*var(--hs));padding:0 8px;border-radius:999px;background:rgba(255,255,255,.72)}
 .theme .tc{display:flex;gap:4px;padding:8px 10px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .theme .tc i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.08)}
 .theme.on{border-color:var(--ink)}
@@ -172,7 +171,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         </div>
       </div>
     </div>
-    <button class="panel hide" id="loginBanner" data-go="alarm" style="width:100%;text-align:left;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"><span><span class="hand" style="font-size:22px;color:var(--accent)">로그인하면</span> <span class="small">폰을 바꿔도 기도제목이 이어져요</span></span><span class="small muted">설정 ›</span></button>
+    <button class="panel hide" id="loginBanner" data-go="alarm" style="width:100%;text-align:left;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"><span><span class="hand" style="font-size:calc(22px*var(--hs));font-weight:var(--hw);color:var(--accent)">로그인하면</span> <span class="small">폰을 바꿔도 기도제목이 이어져요</span></span><span class="small muted">설정 ›</span></button>
     <div class="sec-head" id="activeHead"><h2>품고 있는 기도</h2><span class="hand">마감일이 가까운 순서</span></div>
     <ul class="list" id="activeList"></ul>
     <div class="empty hide" id="emptyBox">
@@ -225,12 +224,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <div class="photos" id="cPhotos"></div>
         <input type="file" accept="image/*" id="cPhoto" class="sr">
         <div class="label">글씨체</div>
-        <div class="row" id="cFonts">
-          <button class="chip fontchip on" data-f="pen">손글씨</button>
-          <button class="chip fontchip" data-f="myeongjo">명조</button>
-          <button class="chip fontchip" data-f="gaegu">동글</button>
-          <button class="chip fontchip" data-f="song">붓글</button>
-        </div>
+        <div class="fontrow" id="cFonts"></div>
         <div id="paperBox">
           <div class="label">종이 색</div>
           <div class="row" id="cPapers" style="margin-top:12px">
@@ -291,6 +285,8 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     </div>
     <div class="sec-head"><h2>앱 테마</h2><span class="hand">카드처럼, 마음에 드는 빛으로</span></div>
     <div class="themes" id="themeList"></div>
+    <div class="sec-head"><h2>앱 글씨체</h2><span class="hand">화면 제목과 이름에 쓰여요</span></div>
+    <div class="panel"><div class="fontrow" id="appFonts"></div><div class="note" style="margin-top:10px">말씀과 기도문은 단정한 명조(고운바탕)로 보여요.</div></div>
     <div class="sec-head"><h2>보내는 사람 이름</h2></div>
     <div class="panel"><label class="field">카드에 들어갈 이름<input id="senderName" placeholder="이름" maxlength="20"></label></div>
   </section>
@@ -323,7 +319,7 @@ import {pickVerses,prayerTemplates} from './library.js';
 'use strict';
 /* ---------- 상태 ---------- */
 const LS_KEY='prayer-reminder-v1';
-const DEFAULT={theme:'sun',sender:'',times:['07:00','12:00','21:00'],prayers:[],shown:{},slotDone:{},updatedAt:0};
+const DEFAULT={font:'pretendard',theme:'sun',sender:'',times:['07:00','12:00','21:00'],prayers:[],shown:{},slotDone:{},updatedAt:0};
 let state=JSON.parse(JSON.stringify(DEFAULT));
 let cloudState='loading';function cloudConfigured(){return cloudState==='on';}
 let cloud=null, user=null, cloudTimer=null, cloudBusy=false, cloudPending=false;
@@ -502,10 +498,24 @@ $('saveBtn').addEventListener('click',()=>{
 });
 
 /* ---------- 카드 ---------- */
-let cardSel=null, tpl='sun-center', fontKey='pen', fontTouched=false, paper='#F7F1E7';
+let cardSel=null, tpl='sun-center', fontKey='gowun', fontTouched=false, paper='#F7F1E7';
 let photoIdx=0, userPhoto=null, userPhotoUrl=null;
 const photoImgs={};
-const FONTS={pen:{fam:'Nanum Pen Script',k:1.36},myeongjo:{fam:'Nanum Myeongjo',k:1},gaegu:{fam:'Gaegu',k:1.1},song:{fam:'Song Myung',k:1.04}};
+const FONTS={
+ pretendard:{fam:'Pretendard',name:'프리텐다드',k:0.94,w:'600',hs:0.7,hw:700,ls:'-0.3px'},
+ plex:{fam:'IBM Plex Sans KR',name:'플렉스 산스',k:0.94,w:'600',hs:0.7,hw:600,ls:'-0.3px'},
+ orbit:{fam:'Orbit',name:'오르빗',k:0.98,w:'400',hs:0.74,hw:400,ls:'0px'},
+ gowun:{fam:'Gowun Batang',name:'고운바탕',k:1,w:'400',hs:0.74,hw:700,ls:'-0.2px'},
+ hahmlet:{fam:'Hahmlet',name:'함렛',k:0.96,w:'400',hs:0.72,hw:600,ls:'-0.3px'},
+ notoserif:{fam:'Noto Serif KR',name:'본명조',k:0.96,w:'400',hs:0.72,hw:600,ls:'-0.3px'},
+ diphylleia:{fam:'Diphylleia',name:'디필레이아',k:1.02,w:'400',hs:0.78,hw:400,ls:'0px'},
+ pen:{fam:'Nanum Pen Script',name:'나눔펜',k:1.36,w:'400',hs:1,hw:400,ls:'0px'},
+ singleday:{fam:'Single Day',name:'싱글데이',k:1.12,w:'400',hs:0.86,hw:400,ls:'0px'}
+};
+const FONT_ORDER=['pretendard','plex','orbit','gowun','hahmlet','notoserif','diphylleia','pen','singleday'];
+function applyAppFont(){const f=FONTS[state.font]||FONTS.pretendard;const r=document.documentElement.style;r.setProperty('--hand',"'"+f.fam+"','Noto Sans KR',sans-serif");r.setProperty('--hs',String(f.hs));r.setProperty('--hw',String(f.hw));r.setProperty('--hls',f.ls);}
+function fontChips(box,cur,onPick){box.textContent='';FONT_ORDER.forEach(k=>{const f=FONTS[k];box.appendChild(el('button',{class:'chip fontchip'+(k===cur?' on':''),'data-f':k,style:"font-family:'"+f.fam+"';font-size:"+Math.round(15*f.k)+'px',onclick:()=>onPick(k)},[f.name]));});}
+function renderAppFonts(){const b=$('appFonts');if(!b)return;fontChips(b,state.font||'pretendard',k=>{state.font=k;save();applyAppFont();renderAppFonts();toast(FONTS[k].name+'(으)로 바꿨어요');});}
 const TPLS=[
  {id:'sun-center',name:'햇살 가운데',fam:'A'},
  {id:'sun-top',name:'햇살 위',fam:'A'},
@@ -525,14 +535,14 @@ function renderCardView(){
   list.concat(others).forEach(p=>s.appendChild(el('option',{value:p.id,text:p.who+' · '+p.topic.slice(0,24)})));
   const p=selPrayer();if(p){cardSel=p.id;s.value=p.id;}
   fillCardFields();
-  if(!thumbsBuilt)buildPickers();
+  if(!thumbsBuilt){buildPickers();setFont(fontKey);}
   updatePickers();
   loadPhoto(photoIdx).then(()=>{drawAll();});
 }
 function fillCardFields(){const p=selPrayer();$('cHead').value=p?(p.who+'께'):'당신께';$('cBody').value=p?(p.prayer||''):'오늘도 이름 불러 기도할게요. 주님의 평안이 함께하시길.';$('cFrom').value=state.sender||'';}
 function buildPickers(){
   thumbsBuilt=true;
-  const tp=$('cTpls');TPLS.forEach(t=>{const c=el('canvas',{width:216,height:270});c.dataset.t=t.id;tp.appendChild(el('button',{class:'tpl','data-t':t.id,'aria-label':t.name+' 틀',onclick:()=>{tpl=t.id;if(!fontTouched)setFont(t.fam==='A'?'pen':'myeongjo');updatePickers();drawAll();}},[c,el('span',{text:t.name})]));});
+  const tp=$('cTpls');TPLS.forEach(t=>{const c=el('canvas',{width:216,height:270});c.dataset.t=t.id;tp.appendChild(el('button',{class:'tpl','data-t':t.id,'aria-label':t.name+' 틀',onclick:()=>{tpl=t.id;updatePickers();drawAll();}},[c,el('span',{text:t.name})]));});
   const ph=$('cPhotos');
   ph.appendChild(el('button',{class:'ph up','aria-label':'내 사진 올리기',onclick:()=>$('cPhoto').click()},[el('span',{style:'font-size:20px;line-height:1',text:'+'}),'내 사진']));
   PHOTOS.forEach((src,i)=>ph.appendChild(el('button',{class:'ph','data-i':String(i),'aria-label':PHOTO_NAMES[i],onclick:()=>{userPhoto=null;photoIdx=i;updatePickers();loadPhoto(i).then(drawAll);}},[el('img',{src,alt:'',loading:'lazy'})])));
@@ -544,9 +554,9 @@ function updatePickers(){
   if(up){up.textContent='';if(userPhoto){up.classList.add('on');up.style.background='url("'+userPhotoUrl+'") center/cover';}else{up.classList.remove('on');up.style.background='';up.appendChild(el('span',{style:'font-size:20px;line-height:1',text:'+'}));up.appendChild(document.createTextNode('내 사진'));}}
   const fam=(TPLS.find(t=>t.id===tpl)||{}).fam;$('paperBox').classList.toggle('hide',fam!=='B');
 }
-function setFont(k){fontKey=k;document.querySelectorAll('.fontchip').forEach(x=>x.classList.toggle('on',x.dataset.f===k));}
+function setFont(k){fontKey=k;fontChips($('cFonts'),fontKey,k2=>{fontTouched=true;setFont(k2);drawAll();});}
 $('cPrayer').addEventListener('change',e=>{cardSel=e.target.value;fillCardFields();drawAll();});
-$('cFonts').addEventListener('click',e=>{const b=e.target.closest('.fontchip');if(!b)return;fontTouched=true;setFont(b.dataset.f);drawAll();});
+
 $('cPapers').addEventListener('click',e=>{const b=e.target.closest('.swatch');if(!b)return;paper=b.dataset.c;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on',x===b));drawAll();});
 let drawT=null;['cHead','cBody','cFrom'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(drawT);drawT=setTimeout(drawAll,180);}));
 $('cFrom').addEventListener('change',()=>{state.sender=$('cFrom').value.trim();$('senderName').value=state.sender;save();});
@@ -571,8 +581,8 @@ function lum(img){if(!img)return {top:.8,mid:.8,bot:.8,all:.8};if(lumCache.has(i
 function coverDraw(g,img,x,y,w,h){const r=Math.max(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*r,ih=img.naturalHeight*r;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore();}
 function drawPhoto(x,y,w,h){const img=curPhoto();if(img)coverDraw(cx,img,x,y,w,h);else{cx.fillStyle='#E9DCC9';cx.fillRect(x,y,w,h);}}
 function wrap(text,maxW){const out=[];String(text||'').split(/\n/).forEach(para=>{const words=para.split(/(\s+)/);let line='';words.forEach(w=>{if(!w)return;const test=line+w;if(cx.measureText(test).width<=maxW){line=test;return;}if(line.trim()){out.push(line.trim());line='';}if(cx.measureText(w).width<=maxW){line=w.trimStart();return;}for(const ch of w){if(cx.measureText(line+ch).width>maxW){out.push(line);line=ch;}else line+=ch;}});if(line.trim())out.push(line.trim());});return out;}
-function fontStr(size,fk,weight){const f=FONTS[fk];return (weight||'400')+' '+Math.round(size*f.k)+'px "'+f.fam+'", "Nanum Myeongjo", serif';}
-function block(text,size,maxW,lh,fk,weight){fk=fk||fontKey;cx.font=fontStr(size,fk,weight);const px=Math.round(size*FONTS[fk].k);const lines=text?wrap(text,maxW):[];return {lines,px,lh:px*lh,h:lines.length*px*lh,size,fk,weight};}
+function fontStr(size,fk,weight){const f=FONTS[fk]||FONTS.gowun;return (weight||f.w)+' '+Math.round(size*f.k)+'px "'+f.fam+'", "Gowun Batang", serif';}
+function block(text,size,maxW,lh,fk,weight){fk=fk||fontKey;cx.font=fontStr(size,fk,weight);const px=Math.round(size*(FONTS[fk]||FONTS.gowun).k);const lines=text?wrap(text,maxW):[];return {lines,px,lh:px*lh,h:lines.length*px*lh,size,fk,weight};}
 function fit(text,size,maxW,lh,maxH,minSize,fk,weight){let s=size,b=block(text,s,maxW,lh,fk,weight);while(b.h>maxH&&s>minSize){s-=2;b=block(text,s,maxW,lh,fk,weight);}return b;}
 function drawBlock(b,x,y,align,color,shadow){if(!b.lines.length)return y;cx.save();cx.font=fontStr(b.size,b.fk,b.weight);cx.fillStyle=color;cx.textAlign=align;cx.textBaseline='top';if(shadow){cx.shadowColor=shadow;cx.shadowBlur=18;}b.lines.forEach((l,i)=>cx.fillText(l,x,y+i*b.lh+(b.lh-b.px)/2));cx.restore();return y+b.h;}
 function cardData(){const p=selPrayer();const v=p&&p.verse?p.verse:{ref:'빌립보서 4:6',text:'아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라'};return {head:$('cHead').value.trim(),body:$('cBody').value.trim(),from:$('cFrom').value.trim(),verse:v.text,ref:v.ref};}
@@ -589,11 +599,11 @@ function render(ctx,tid){
     const ink=light?'#3B2E25':'#FFFFFF', sub=light?'#6B5646':'#F6E6D2', glow=light?'rgba(255,250,240,0.9)':'rgba(0,0,0,0.45)';
     const mw=W-200;
     const items=()=>[
-      {b:block(d.head,40,mw,1.3,'pen'),color:sub,shadow:glow},
+      {b:block(d.head,40,mw,1.3,fontKey),color:sub,shadow:glow},
       {b:fit(d.verse,72,mw,1.28,470,40),color:ink,shadow:glow,gap:46},
-      {b:block('('+d.ref+')',28,mw,1.3,'myeongjo'),color:sub,shadow:glow,gap:18},
+      {b:block('('+d.ref+')',28,mw,1.3,'gowun'),color:sub,shadow:glow,gap:18},
       {b:fit(d.body,40,mw,1.5,260,26),color:ink,shadow:glow,gap:52},
-      {b:block(d.from?d.from+' 드림':'',40,mw,1.3,'pen'),color:sub,shadow:glow,gap:38}
+      {b:block(d.from?d.from+' 드림':'',40,mw,1.3,fontKey),color:sub,shadow:glow,gap:38}
     ];
     if(tid==='sun-center'){
       cx.fillStyle=light?'rgba(255,250,242,0.28)':'rgba(30,20,10,0.22)';cx.fillRect(0,0,W,H);
@@ -614,11 +624,11 @@ function render(ctx,tid){
     cx.fillStyle='rgba(60,40,20,0.08)';cx.fillRect(0,560,W,3);
     const room=H-560-90;
     const its=[
-      {b:block(d.head,46,mw,1.3,'pen'),color:soft},
+      {b:block(d.head,46,mw,1.3,fontKey),color:soft},
       {b:fit(d.verse,58,mw,1.45,room*0.45,32),color:ink,gap:36},
-      {b:block('('+d.ref+')',27,mw,1.3,'myeongjo'),color:sub,gap:14},
+      {b:block('('+d.ref+')',27,mw,1.3,'gowun'),color:sub,gap:14},
       {b:fit(d.body,34,mw,1.6,room*0.28,24),color:soft,gap:40},
-      {b:block(d.from?d.from+' 드림':'',44,mw,1.3,'pen'),color:soft,gap:40}
+      {b:block(d.from?d.from+' 드림':'',44,mw,1.3,fontKey),color:soft,gap:40}
     ];
     const h=stack(its,30);drawStack(its,W/2,560+Math.max(50,(room-h)/2+20),'center',30);
   }else if(tid==='arch'){
@@ -628,18 +638,18 @@ function render(ctx,tid){
     cx.strokeStyle='rgba(120,90,60,0.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(ax-16,ay+ah+16);cx.lineTo(ax-16,ay+r);cx.arc(ax+r,ay+r,r+16,Math.PI,0);cx.lineTo(ax+aw+16,ay+ah+16);cx.stroke();
     const top=ay+ah+60;const room=H-top-70;
     const its=[
-      {b:block(d.head,44,mw,1.3,'pen'),color:soft},
+      {b:block(d.head,44,mw,1.3,fontKey),color:soft},
       {b:fit(d.verse,52,mw,1.45,room*0.42,30),color:ink,gap:26},
-      {b:block('('+d.ref+')',26,mw,1.3,'myeongjo'),color:sub,gap:12},
+      {b:block('('+d.ref+')',26,mw,1.3,'gowun'),color:sub,gap:12},
       {b:fit(d.body,32,mw,1.6,room*0.25,22),color:soft,gap:28},
-      {b:block(d.from?d.from+' 드림':'',40,mw,1.3,'pen'),color:soft,gap:26}
+      {b:block(d.from?d.from+' 드림':'',40,mw,1.3,fontKey),color:soft,gap:26}
     ];
     drawStack(its,W/2,top,'center',24);
   }else{
     fillPaper(0,0,W,H,paper==='#F7F1E7'?'#E9DCC8':paper);
     cx.save();cx.fillStyle='rgba(255,255,255,0.35)';cx.beginPath();cx.moveTo(0,H*0.62);for(let x=0;x<=W;x+=30){cx.lineTo(x,H*0.62+Math.sin(x*0.07)*6+((x/30)%2?5:-4));}cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();cx.fill();cx.restore();
     sprig(70,H-40,1.25,'rgba(111,127,100,0.75)');
-    const fw=640,ph=560;const cap=block(d.head,50,fw-90,1.2,'pen');const fh=34+ph+28+Math.max(cap.h,60)+36;
+    const fw=640,ph=560;const cap=block(d.head,50,fw-90,1.2,fontKey);const fh=34+ph+28+Math.max(cap.h,60)+36;
     cx.save();cx.translate(W/2,60+fh/2);cx.rotate(-2.5*Math.PI/180);
     cx.shadowColor='rgba(60,40,20,0.28)';cx.shadowBlur=36;cx.shadowOffsetY=14;cx.fillStyle='#FFFDF8';cx.fillRect(-fw/2,-fh/2,fw,fh);cx.shadowColor='transparent';
     const sx=-fw/2+34,sy=-fh/2+34;drawPhoto(sx,sy,fw-68,ph);
@@ -649,14 +659,14 @@ function render(ctx,tid){
     const top=60+fh+60;const room=H-top-60;
     const its=[
       {b:fit(d.verse,50,mw,1.45,room*0.48,28),color:ink},
-      {b:block('('+d.ref+')'+(d.from?'  ·  '+d.from+' 드림':''),26,mw,1.3,'myeongjo'),color:sub,gap:12},
+      {b:block('('+d.ref+')'+(d.from?'  ·  '+d.from+' 드림':''),26,mw,1.3,'gowun'),color:sub,gap:12},
       {b:fit(d.body,32,mw,1.6,room*0.4,22),color:soft,gap:24}
     ];
     drawStack(its,W/2+30,top,'center',20);
   }
 }
-let fontsReady=false;
-async function ensureFonts(){if(fontsReady)return;try{await Promise.all(Object.values(FONTS).map(f=>document.fonts.load('40px "'+f.fam+'"','가나다라 기도')));}catch(e){}fontsReady=true;}
+const fontsLoaded={};
+async function ensureFonts(){const need=[fontKey,'gowun'].filter(k=>!fontsLoaded[k]);if(!need.length)return;try{await Promise.all(need.map(k=>document.fonts.load(FONTS[k].w+' 40px "'+FONTS[k].fam+'"','가나다라 기도').then(()=>{fontsLoaded[k]=true;})));}catch(e){}}
 let drawing=false, drawAgain=false;
 async function drawAll(){
   if(drawing){drawAgain=true;return;}drawing=true;
@@ -686,7 +696,7 @@ $('copyImgBtn').addEventListener('click',async()=>{await drawMain();try{const b=
 function renderAlarm(){
   sortTimes();const tc=$('timeChips');tc.textContent='';
   state.times.forEach(t=>tc.appendChild(el('span',{class:'timechip'},[t,el('button',{'aria-label':t+' 지우기',text:'×',onclick:()=>{if(state.times.length<=1){toast('기도 시간은 하나 이상 있어야 해요');return;}state.times=state.times.filter(x=>x!==t);save();renderAlarm();}})])));
-  $('senderName').value=state.sender||'';renderThemes();
+  $('senderName').value=state.sender||'';renderThemes();renderAppFonts();
   const gl=$('gcalLinks');gl.textContent='';const act=active();
   if(!act.length)gl.appendChild(el('div',{class:'note',text:'진행 중인 기도제목이 없어요.'}));
   else state.times.forEach(t=>gl.appendChild(el('a',{class:'btn',href:gcalUrl(t),target:'_blank',rel:'noopener',style:'text-decoration:none',text:t+' 기도 — 구글 캘린더에 추가'})));
@@ -765,9 +775,9 @@ function tick(){
 }
 
 /* ---------- 시작 ---------- */
-function renderAll(){applyTheme();renderToday();renderAccount();if(view==='alarm')renderAlarm();if(view==='card')renderCardView();}
+function renderAll(){applyTheme();applyAppFont();renderToday();renderAccount();if(view==='alarm')renderAlarm();if(view==='card')renderCardView();}
 const local=loadLocal();if(local)state=normalize(local);
-applyTheme();sortTimes();renderToday();renderSuggest();
+applyTheme();applyAppFont();sortTimes();renderToday();renderSuggest();
 loadPhoto(0);
 setInterval(tick,15000);setTimeout(tick,1500);
 renderAccount();
