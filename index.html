@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#F5EFE6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="기도 알림">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마음에 새긴 기도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -329,15 +335,26 @@ function normalize(s){const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),
 function save(){state.updatedAt=Date.now();saveLocal();clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,800);}
 async function pushCloud(){if(!cloud||!user)return;if(cloudBusy){cloudPending=true;return;}cloudBusy=true;try{await cloud.save(user.uid,JSON.parse(JSON.stringify(state)));setSync('저장됨');}catch(e){setSync('저장 실패 · 인터넷을 확인해 주세요');}cloudBusy=false;if(cloudPending){cloudPending=false;pushCloud();}}
 let syncText='';function setSync(t){syncText=t;const e=document.getElementById('syncState');if(e)e.textContent=t;}
+const isApp=/[?&]app=1/.test(location.search)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let launchPending=isApp;
+function launchPopup(){
+  if(!launchPending)return;launchPending=false;
+  if(cloudConfigured()&&!user){go('alarm');toast('로그인하면 오늘의 기도를 바로 보여 드려요');return;}
+  const list=active();if(!list.length)return;
+  const d=todayStr();const slot=nearestPastSlot()||nextSlot().t;
+  state.times.forEach(t=>{if(t<=hm(new Date()))state.shown[d+' '+t]=true;});save();
+  openPopup(slot,false,false,true);
+}
 async function onUser(u){
   user=u||null;renderAccount();
-  if(!user)return;
+  if(!user){setTimeout(launchPopup,300);return;}
   setSync('불러오는 중…');
   try{
     const remote=await cloud.load(user.uid);
     if(remote){const r=normalize(remote);const ids=new Set(r.prayers.map(p=>p.id));state.prayers.forEach(p=>{if(!ids.has(p.id))r.prayers.push(p);});if(!r.sender)r.sender=state.sender;state=r;}
     saveLocal();await pushCloud();renderAll();
   }catch(e){setSync('계정 정보를 불러오지 못했어요');}
+  launchPopup();
 }
 function authMsg(e){const c=e&&e.code||'';
   if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
@@ -758,7 +775,7 @@ $('popup').addEventListener('click',e=>{if(e.target===$('popup'))closePopup();})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('popup').classList.contains('hide'))closePopup();});
 function pruneOld(){const k=new Date();k.setDate(k.getDate()-14);const ks=ymd(k);['shown','slotDone'].forEach(n=>Object.keys(state[n]).forEach(key=>{if(key.slice(0,10)<ks)delete state[n][key];}));}
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A();[0,0.4].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=i?784:587;g.gain.setValueAtTime(0.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(0.18,ac.currentTime+t+0.04);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t+0.9);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+0.95);});}catch(e){}}
-function sysNotify(slot){try{if('Notification' in window&&Notification.permission==='granted'){const list=active();new Notification(slot+' 기도할 시간이에요 · '+list.length+'개',{body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot});}}catch(e){}}
+function sysNotify(slot){try{if('Notification' in window&&Notification.permission==='granted'){const list=active();const title=slot+' 기도할 시간이에요 · '+list.length+'개';const opts={body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot,icon:'icons/icon-192.png',badge:'icons/icon-192.png'};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{try{new Notification(title,opts);}catch(e){}});return;}new Notification(slot+' 기도할 시간이에요 · '+list.length+'개',{body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot});}}catch(e){}}
 let titleT=null;const baseTitle=document.title;
 function flashTitle(){clearInterval(titleT);let on=false;titleT=setInterval(()=>{document.title=on?baseTitle:'[기도] 기도할 시간이에요';on=!on;if(document.hasFocus()&&$('popup').classList.contains('hide')){clearInterval(titleT);document.title=baseTitle;}},1000);}
 function tick(){
@@ -780,8 +797,9 @@ const local=loadLocal();if(local)state=normalize(local);
 applyTheme();applyAppFont();sortTimes();renderToday();renderSuggest();
 loadPhoto(0);
 setInterval(tick,15000);setTimeout(tick,1500);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 renderAccount();
-import('./cloud.js').then(m=>{if(!m.cloudConfigured()){cloudState='off';renderAccount();return;}cloudState='on';renderAccount();return m.initCloud(onUser,e=>{const mm=authMsg(e);if(mm)toast(mm);}).then(c=>{cloud=c;renderAccount();});}).catch(()=>{cloudState='fail';cloud=null;renderAccount();});
+import('./cloud.js').then(m=>{if(!m.cloudConfigured()){cloudState='off';renderAccount();setTimeout(launchPopup,600);return;}cloudState='on';renderAccount();return m.initCloud(onUser,e=>{const mm=authMsg(e);if(mm)toast(mm);}).then(c=>{cloud=c;renderAccount();});}).catch(()=>{cloudState='fail';cloud=null;renderAccount();setTimeout(launchPopup,600);});
 })();
 </script>
 </body>
