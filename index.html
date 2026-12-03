@@ -207,7 +207,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <div id="verseOpts" style="display:flex;flex-direction:column;gap:10px"></div>
         <div><p class="step">셋, 기도문</p><p class="muted small" style="margin:2px 0 0">제안을 누르면 아래 칸에 들어가요. 직접 고쳐 써도 좋아요.</p></div>
         <div class="sugs" id="prayerSugs"></div>
-        <label class="field"><span class="sr">기도문</span><textarea id="fPrayer" placeholder="마음을 담아 직접 써도 좋아요" maxlength="300"></textarea></label>
+        <label class="field"><span class="sr">기도문</span><textarea id="fPrayer" placeholder="마음을 담아 직접 써도 좋아요" maxlength="400"></textarea></label>
         <button class="btn primary block" id="saveBtn">저장하고 카드 만들기</button>
       </div>
     </div>
@@ -221,7 +221,18 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <div class="canvas-box"><canvas id="cardCanvas" width="1080" height="1350" aria-label="기도 카드 미리보기"></canvas></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <label class="field">어떤 기도제목으로 만들까요?<select id="cPrayer"></select></label>
+        <div class="field">어떤 기도제목으로 만들까요?<div style="display:flex;gap:8px"><select id="cPrayer" style="flex:1;min-width:0"></select><button class="btn" id="cEditBtn" style="flex:none;padding:0 16px">고치기</button></div></div>
+        <label class="field">카드 위 한 줄<input id="cHead" maxlength="40"></label>
+        <label class="field">기도문 <span class="muted small">엔터로 줄을 바꾸면 카드에도 그대로 나와요</span><textarea id="cBody" maxlength="400" style="min-height:200px"></textarea></label>
+        <div class="field">기도문 글자 크기
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="small muted">작게</span>
+            <input type="range" id="cScale" min="-5" max="5" step="1" value="0" style="flex:1;accent-color:var(--accent)" aria-label="기도문 글자 크기">
+            <span class="small muted">크게</span>
+            <button class="btn" id="cScaleReset" style="height:38px;padding:0 14px;font-size:13px">자동</button>
+          </div>
+        </div>
+        <label class="field">보내는 사람<input id="cFrom" placeholder="이름" maxlength="20"></label>
         <div class="label">카드 틀</div>
         <div class="tpls" id="cTpls"></div>
         <div class="label">사진</div>
@@ -239,9 +250,6 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
             <button class="swatch" data-c="#EFE7EE" style="background:#EFE7EE" aria-label="라일락"></button>
           </div>
         </div>
-        <label class="field">카드 위 한 줄<input id="cHead" maxlength="40"></label>
-        <label class="field">기도문<textarea id="cBody" maxlength="300"></textarea></label>
-        <label class="field">보내는 사람<input id="cFrom" placeholder="이름" maxlength="20"></label>
         <button class="btn kakao block" id="shareBtn">카카오톡으로 이미지 보내기</button>
         <div class="row2">
           <button class="btn" id="saveImgBtn">이미지 저장</button>
@@ -309,6 +317,20 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     <div class="modal-acts">
       <button class="btn primary" style="flex:1.4" id="askYes">알림 받기</button>
       <button class="btn" style="flex:1" id="askLater">나중에</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg hide" id="editBox" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal">
+    <div style="padding:22px 24px 4px"><div class="muted small">기도제목 고치기</div><div id="editTitle" style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:2px">내용을 고쳐 주세요</div></div>
+    <div style="padding:12px 24px 0;display:flex;flex-direction:column;gap:12px">
+      <label class="field">대상<input id="eWho" maxlength="30"></label>
+      <label class="field">기도제목<textarea id="eTopic" maxlength="200" style="min-height:90px"></textarea></label>
+      <label class="field">마감일<input id="eDue" type="date"></label>
+    </div>
+    <div class="modal-acts">
+      <button class="btn primary" style="flex:1.4" id="eSave">저장</button>
+      <button class="btn" style="flex:1" id="eCancel">닫기</button>
     </div>
   </div>
 </div>
@@ -452,6 +474,7 @@ function renderToday(){
       p.verse?el('div',{class:'verse',text:'“'+p.verse.text+'” '+p.verse.ref}):null,
       el('div',{class:'acts'},[
         el('button',{text:'카드 만들기',onclick:()=>{cardSel=p.id;go('card');}}),
+        el('button',{text:'고치기',onclick:()=>openEdit(p)}),
         el('button',{text:'응답됐어요',onclick:()=>{p.done=true;p.doneAt=todayStr();save();renderToday();toast('응답 노트에 옮겼어요. 감사해요.');}}),
         el('button',{text:'지우기',onclick:()=>{if(confirm('이 기도제목을 지울까요?')){state.prayers=state.prayers.filter(x=>x.id!==p.id);save();renderToday();}}})
       ])
@@ -552,7 +575,9 @@ function renderCardView(){
   updatePickers();
   loadPhoto(photoIdx).then(()=>{drawAll();});
 }
-function fillCardFields(){const p=selPrayer();$('cHead').value=p?(p.who+'께'):'당신께';$('cBody').value=p?(p.prayer||''):'오늘도 이름 불러 기도할게요. 주님의 평안이 함께하시길.';$('cFrom').value=state.sender||'';}
+function josa(w,a,b){const c=(w||'').trim().slice(-1).charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return w+(((c-0xAC00)%28)?a:b);return w+a+'('+b+')';}
+function defaultHead(p){if(!p)return '당신을 위한 기도';const w=p.who.trim().split(/\s+/).pop()||p.who;return josa(w,'을','를')+' 위한 기도';}
+function fillCardFields(){const p=selPrayer();bodyScale=p&&p.cardScale?p.cardScale:0;$('cScale').value=String(bodyScale);$('cHead').value=p?(p.cardHead!=null?p.cardHead:defaultHead(p)):defaultHead(null);$('cBody').value=p?(p.prayer||''):'오늘도 이름 불러 기도할게요. 주님의 평안이 함께하시길.';$('cFrom').value=state.sender||'';}
 function buildPickers(){
   thumbsBuilt=true;
   const tp=$('cTpls');TPLS.forEach(t=>{const c=el('canvas',{width:216,height:270});c.dataset.t=t.id;tp.appendChild(el('button',{class:'tpl','data-t':t.id,'aria-label':t.name+' 틀',onclick:()=>{tpl=t.id;updatePickers();drawAll();}},[c,el('span',{text:t.name})]));});
@@ -573,7 +598,18 @@ $('cPrayer').addEventListener('change',e=>{cardSel=e.target.value;fillCardFields
 $('cPapers').addEventListener('click',e=>{const b=e.target.closest('.swatch');if(!b)return;paper=b.dataset.c;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on',x===b));drawAll();});
 let drawT=null;['cHead','cBody','cFrom'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(drawT);drawT=setTimeout(drawAll,180);}));
 $('cFrom').addEventListener('change',()=>{state.sender=$('cFrom').value.trim();$('senderName').value=state.sender;save();});
-$('cBody').addEventListener('change',()=>{const p=selPrayer();if(p){p.prayer=$('cBody').value.trim();save();}});
+$('cBody').addEventListener('change',()=>{const p=selPrayer();if(p){p.prayer=$('cBody').value.replace(/\s+$/,'');save();}});
+$('cScale').addEventListener('input',()=>{bodyScale=Number($('cScale').value)||0;const p=selPrayer();if(p){p.cardScale=bodyScale;save();}drawAll();});
+$('cScaleReset').addEventListener('click',()=>{bodyScale=0;$('cScale').value='0';const p=selPrayer();if(p){p.cardScale=0;save();}drawAll();});
+$('cHead').addEventListener('change',()=>{const p=selPrayer();if(p){p.cardHead=$('cHead').value.trim();save();}});
+let editing=null;
+function openEdit(p){if(!p){toast('먼저 기도제목을 저장해 주세요');return;}editing=p;$('eWho').value=p.who;$('eTopic').value=p.topic;$('eDue').value=p.due;$('editBox').classList.remove('hide');}
+$('cEditBtn').addEventListener('click',()=>openEdit(state.prayers.find(x=>x.id===cardSel)));
+$('eCancel').addEventListener('click',()=>$('editBox').classList.add('hide'));
+$('eSave').addEventListener('click',()=>{const p=editing;if(!p)return;const who=$('eWho').value.trim(),topic=$('eTopic').value.trim(),due=$('eDue').value;
+  if(!who){toast('대상을 적어 주세요');return;}if(!topic){toast('기도제목을 적어 주세요');return;}if(!due){toast('마감일을 골라 주세요');return;}
+  const oldHead=defaultHead(p);p.who=who;p.topic=topic;p.due=due;if(p.cardHead===oldHead)delete p.cardHead;save();$('editBox').classList.add('hide');toast('고쳤어요');
+  if(view==='card')renderCardView();else renderToday();});
 $('cPhoto').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(userPhotoUrl)URL.revokeObjectURL(userPhotoUrl);userPhotoUrl=URL.createObjectURL(f);
@@ -593,10 +629,16 @@ const lumCache=new Map();
 function lum(img){if(!img)return {top:.8,mid:.8,bot:.8,all:.8};if(lumCache.has(img))return lumCache.get(img);const c=document.createElement('canvas');c.width=24;c.height=30;const g=c.getContext('2d');coverDraw(g,img,0,0,24,30);let r={top:0,mid:0,bot:0,all:0};try{const d=g.getImageData(0,0,24,30).data;const band=(y0,y1)=>{let s=0,n=0;for(let y=y0;y<y1;y++)for(let x=0;x<24;x++){const i=(y*24+x)*4;s+=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255;n++;}return s/n;};r={top:band(0,12),mid:band(9,21),bot:band(18,30),all:band(0,30)};}catch(e){r={top:.8,mid:.8,bot:.8,all:.8};}lumCache.set(img,r);return r;}
 function coverDraw(g,img,x,y,w,h){const r=Math.max(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*r,ih=img.naturalHeight*r;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore();}
 function drawPhoto(x,y,w,h){const img=curPhoto();if(img)coverDraw(cx,img,x,y,w,h);else{cx.fillStyle='#E9DCC9';cx.fillRect(x,y,w,h);}}
-function wrap(text,maxW){const out=[];String(text||'').split(/\n/).forEach(para=>{const words=para.split(/(\s+)/);let line='';words.forEach(w=>{if(!w)return;const test=line+w;if(cx.measureText(test).width<=maxW){line=test;return;}if(line.trim()){out.push(line.trim());line='';}if(cx.measureText(w).width<=maxW){line=w.trimStart();return;}for(const ch of w){if(cx.measureText(line+ch).width>maxW){out.push(line);line=ch;}else line+=ch;}});if(line.trim())out.push(line.trim());});return out;}
+function wrap(text,maxW){const out=[];String(text||'').split(/\n/).forEach(para=>{if(!para.trim()){out.push('');return;}const words=para.split(/(\s+)/);let line='';words.forEach(w=>{if(!w)return;const test=line+w;if(cx.measureText(test).width<=maxW){line=test;return;}if(line.trim()){out.push(line.trim());line='';}if(cx.measureText(w).width<=maxW){line=w.trimStart();return;}for(const ch of w){if(cx.measureText(line+ch).width>maxW){out.push(line);line=ch;}else line+=ch;}});if(line.trim())out.push(line.trim());});return out;}
 function fontStr(size,fk,weight){const f=FONTS[fk]||FONTS.gowun;return (weight||f.w)+' '+Math.round(size*f.k)+'px "'+f.fam+'", "Gowun Batang", serif';}
 function block(text,size,maxW,lh,fk,weight){fk=fk||fontKey;cx.font=fontStr(size,fk,weight);const px=Math.round(size*(FONTS[fk]||FONTS.gowun).k);const lines=text?wrap(text,maxW):[];return {lines,px,lh:px*lh,h:lines.length*px*lh,size,fk,weight};}
 function fit(text,size,maxW,lh,maxH,minSize,fk,weight){let s=size,b=block(text,s,maxW,lh,fk,weight);while(b.h>maxH&&s>minSize){s-=2;b=block(text,s,maxW,lh,fk,weight);}return b;}
+function fitKeep(text,size,maxW,lh,maxH,minSize,fk,weight){fk=fk||fontKey;const raw=String(text||'').split(/\n/);let z=size;while(z>=minSize){cx.font=fontStr(z,fk,weight);const ok=raw.every(l=>cx.measureText(l.trim()).width<=maxW);const b=block(text,z,maxW,lh,fk,weight);if(ok&&b.h<=maxH)return b;z-=2;}return fit(text,size,maxW,lh,maxH,minSize,fk,weight);}
+let bodyScale=0;
+function bodyFit(text,size,maxW,lh,maxH,minSize,fk,weight,bigH){fk=fk||fontKey;const base=fitKeep(text,size,maxW,lh,maxH,minSize,fk,weight);if(!bodyScale)return base;
+  const target=Math.max(14,Math.min(110,Math.round(base.size*(1+0.1*bodyScale))));
+  if(bodyScale<0)return block(text,target,maxW,lh,fk,weight);
+  return fit(text,target,maxW,lh,Math.max(maxH,bigH||0),base.size,fk,weight);}
 function drawBlock(b,x,y,align,color,shadow){if(!b.lines.length)return y;cx.save();cx.font=fontStr(b.size,b.fk,b.weight);cx.fillStyle=color;cx.textAlign=align;cx.textBaseline='top';if(shadow){cx.shadowColor=shadow;cx.shadowBlur=18;}b.lines.forEach((l,i)=>cx.fillText(l,x,y+i*b.lh+(b.lh-b.px)/2));cx.restore();return y+b.h;}
 function cardData(){const p=selPrayer();const v=p&&p.verse?p.verse:{ref:'빌립보서 4:6',text:'아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라'};return {head:$('cHead').value.trim(),body:$('cBody').value.trim(),from:$('cFrom').value.trim(),verse:v.text,ref:v.ref};}
 function stack(items,gapDefault){let h=0;items.forEach((it,i)=>{if(!it.b.lines.length)return;h+=it.b.h+(i?(it.gap!=null?it.gap:gapDefault):0);});return h;}
@@ -611,13 +653,21 @@ function render(ctx,tid){
     const region=tid==='sun-top'?L.top:tid==='sun-bottom'?L.bot:L.mid;const light=region>0.55;
     const ink=light?'#3B2E25':'#FFFFFF', sub=light?'#6B5646':'#F6E6D2', glow=light?'rgba(255,250,240,0.9)':'rgba(0,0,0,0.45)';
     const mw=W-200;
-    const items=()=>[
-      {b:block(d.head,40,mw,1.3,fontKey),color:sub,shadow:glow},
-      {b:fit(d.verse,72,mw,1.28,470,40),color:ink,shadow:glow,gap:46},
-      {b:block('('+d.ref+')',28,mw,1.3,'gowun'),color:sub,shadow:glow,gap:18},
-      {b:fit(d.body,40,mw,1.5,260,26),color:ink,shadow:glow,gap:52},
-      {b:block(d.from?d.from+' 드림':'',40,mw,1.3,fontKey),color:sub,shadow:glow,gap:38}
-    ];
+    const items=()=>{
+      const head=block(d.head,40,mw,1.3,fontKey);
+      const verse=fit(d.verse,40,mw,1.4,170,28,'gowun');
+      const ref=block('('+d.ref+')',24,mw,1.3,'gowun');
+      const from=block(d.from?d.from+' 드림':'',36,mw,1.3,fontKey);
+      const room=H-200-(head.h+verse.h+ref.h+from.h+44+40+12+(from.h?32:0));
+      const body=bodyFit(d.body,58,mw,1.55,Math.max(220,room),26);
+      return [
+        {b:head,color:sub,shadow:glow},
+        {b:body,color:ink,shadow:glow,gap:44},
+        {b:verse,color:sub,shadow:glow,gap:40},
+        {b:ref,color:sub,shadow:glow,gap:12},
+        {b:from,color:sub,shadow:glow,gap:32}
+      ];
+    };
     if(tid==='sun-center'){
       cx.fillStyle=light?'rgba(255,250,242,0.28)':'rgba(30,20,10,0.22)';cx.fillRect(0,0,W,H);
       const its=items();const h=stack(its,30);drawStack(its,W/2,Math.max(90,(H-h)/2),'center',30);
@@ -636,12 +686,14 @@ function render(ctx,tid){
     drawPhoto(0,0,W,560);
     cx.fillStyle='rgba(60,40,20,0.08)';cx.fillRect(0,560,W,3);
     const room=H-560-90;
+    const hd=block(d.head,42,mw,1.3,fontKey),vs=fit(d.verse,32,mw,1.45,room*0.2,22,'gowun'),rf=block('('+d.ref+')',22,mw,1.3,'gowun'),fr=block(d.from?d.from+' 드림':'',36,mw,1.3,fontKey);
+    const bodyRoom=room-40-(hd.h+vs.h+rf.h+fr.h+32+30+10+(fr.h?30:0));
     const its=[
-      {b:block(d.head,46,mw,1.3,fontKey),color:soft},
-      {b:fit(d.verse,58,mw,1.45,room*0.45,32),color:ink,gap:36},
-      {b:block('('+d.ref+')',27,mw,1.3,'gowun'),color:sub,gap:14},
-      {b:fit(d.body,34,mw,1.6,room*0.28,24),color:soft,gap:40},
-      {b:block(d.from?d.from+' 드림':'',44,mw,1.3,fontKey),color:soft,gap:40}
+      {b:hd,color:soft},
+      {b:bodyFit(d.body,44,mw,1.55,Math.min(room*0.52,bodyRoom),22,null,null,bodyRoom),color:ink,gap:32},
+      {b:vs,color:sub,gap:30},
+      {b:rf,color:sub,gap:10},
+      {b:fr,color:soft,gap:30}
     ];
     const h=stack(its,30);drawStack(its,W/2,560+Math.max(50,(room-h)/2+20),'center',30);
   }else if(tid==='arch'){
@@ -650,12 +702,14 @@ function render(ctx,tid){
     cx.save();cx.beginPath();cx.moveTo(ax,ay+ah);cx.lineTo(ax,ay+r);cx.arc(ax+r,ay+r,r,Math.PI,0);cx.lineTo(ax+aw,ay+ah);cx.closePath();cx.clip();drawPhoto(ax,ay,aw,ah);cx.restore();
     cx.strokeStyle='rgba(120,90,60,0.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(ax-16,ay+ah+16);cx.lineTo(ax-16,ay+r);cx.arc(ax+r,ay+r,r+16,Math.PI,0);cx.lineTo(ax+aw+16,ay+ah+16);cx.stroke();
     const top=ay+ah+60;const room=H-top-70;
+    const hd=block(d.head,40,mw,1.3,fontKey),vs=fit(d.verse,30,mw,1.4,room*0.2,20,'gowun'),rf=block('('+d.ref+')',22,mw,1.3,'gowun'),fr=block(d.from?d.from+' 드림':'',34,mw,1.3,fontKey);
+    const bodyRoom=room-(hd.h+vs.h+rf.h+fr.h+22+22+8+(fr.h?20:0));
     const its=[
-      {b:block(d.head,44,mw,1.3,fontKey),color:soft},
-      {b:fit(d.verse,52,mw,1.45,room*0.42,30),color:ink,gap:26},
-      {b:block('('+d.ref+')',26,mw,1.3,'gowun'),color:sub,gap:12},
-      {b:fit(d.body,32,mw,1.6,room*0.25,22),color:soft,gap:28},
-      {b:block(d.from?d.from+' 드림':'',40,mw,1.3,fontKey),color:soft,gap:26}
+      {b:hd,color:soft},
+      {b:bodyFit(d.body,40,mw,1.5,Math.min(room*0.5,bodyRoom),20,null,null,bodyRoom),color:ink,gap:22},
+      {b:vs,color:sub,gap:22},
+      {b:rf,color:sub,gap:8},
+      {b:fr,color:soft,gap:20}
     ];
     drawStack(its,W/2,top,'center',24);
   }else{
@@ -670,10 +724,12 @@ function render(ctx,tid){
     cx.save();cx.rotate(-6*Math.PI/180);cx.fillStyle='rgba(235,222,200,0.85)';cx.fillRect(-fw/2-40,-fh/2-10,170,46);cx.restore();
     cx.restore();
     const top=60+fh+60;const room=H-top-60;
+    const vs=fit(d.verse,28,mw,1.4,room*0.2,20,'gowun'),rf=block('('+d.ref+')'+(d.from?'  ·  '+d.from+' 드림':''),22,mw,1.3,'gowun');
+    const bodyRoom=room-(vs.h+rf.h+20+8);
     const its=[
-      {b:fit(d.verse,50,mw,1.45,room*0.48,28),color:ink},
-      {b:block('('+d.ref+')'+(d.from?'  ·  '+d.from+' 드림':''),26,mw,1.3,'gowun'),color:sub,gap:12},
-      {b:fit(d.body,32,mw,1.6,room*0.4,22),color:soft,gap:24}
+      {b:bodyFit(d.body,40,mw,1.5,Math.min(room*0.62,bodyRoom),20,null,null,bodyRoom),color:ink},
+      {b:vs,color:sub,gap:20},
+      {b:rf,color:sub,gap:8}
     ];
     drawStack(its,W/2+30,top,'center',20);
   }
