@@ -85,6 +85,30 @@ export async function initCloud(onUser, onError) {
     },
     save(uid, data) { return F.setDoc(F.doc(db, 'prayer_users', uid), data); },
 
+    // 사용자 수 집계: 이름·기도 내용 없이 숫자만
+    async ping(info) {
+      const id = deviceId();
+      let firstDay = null;
+      try { firstDay = localStorage.getItem('prayer-stat-first'); } catch (e) {}
+      if (!firstDay) { firstDay = info.today; try { localStorage.setItem('prayer-stat-first', firstDay); } catch (e) {} }
+      await F.setDoc(F.doc(db, 'prayer_stats_devices', id), {
+        firstDay, lastDay: info.today, last: F.serverTimestamp(),
+        loggedIn: !!info.uid, push: !!info.push, prayers: info.prayers | 0, platform: deviceLabel().slice(0, 19)
+      });
+      if (info.uid) await F.setDoc(F.doc(db, 'prayer_stats_users', info.uid), { prayers: info.prayers | 0, last: F.serverTimestamp() });
+    },
+    async adminStats(today) {
+      const dev = F.collection(db, 'prayer_stats_devices'), us = F.collection(db, 'prayer_stats_users');
+      const week = F.Timestamp.fromMillis(Date.now() - 7 * 864e5);
+      const c = q => F.getCountFromServer(q).then(s => s.data().count);
+      const s = q => F.getAggregateFromServer(q, { s: F.sum('prayers') }).then(r => r.data().s || 0);
+      const [devices, todayN, weekN, pushN, accounts, pu, pd] = await Promise.all([
+        c(dev), c(F.query(dev, F.where('lastDay', '==', today))), c(F.query(dev, F.where('last', '>=', week))),
+        c(F.query(dev, F.where('push', '==', true))), c(us), s(us), s(F.query(dev, F.where('loggedIn', '==', false)))
+      ]);
+      return { devices, todayN, weekN, pushN, accounts, prayers: pu + pd };
+    },
+
     async pushSupported() {
       if (!vapidKey) return false;
       try { await loadMessaging(); return true; } catch (e) { return false; }

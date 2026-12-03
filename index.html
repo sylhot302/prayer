@@ -212,6 +212,11 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .pcard .hint{margin-left:auto;font-size:12px;color:var(--muted);align-self:center}
 .pagetabs{display:flex;gap:8px;justify-content:center}
 .chip.on,#cBold.on{border:1.5px solid var(--ink);background:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-family:var(--serif);font-size:30px;font-weight:800;color:var(--accent);line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -368,6 +373,14 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     <div class="panel"><div class="fontrow" id="appFonts"></div><div class="note" style="margin-top:10px">말씀과 기도문은 단정한 명조(고운바탕)로 보여요.</div></div>
     <div class="sec-head"><h2>보내는 사람 이름</h2></div>
     <div class="panel"><label class="field">카드에 들어갈 이름<input id="senderName" placeholder="이름" maxlength="20"></label></div>
+    <div class="hide" id="statsWrap">
+      <div class="sec-head"><h2>사용자 현황</h2><span class="hand">레이첼만 보여요</span></div>
+      <div class="panel">
+        <div class="stats" id="statsGrid"></div>
+        <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="statsBtn" style="height:40px">새로 고침</button><span class="note" id="statsNote"></span></div>
+        <div class="note" style="margin-top:8px">기도 내용·이름은 모으지 않고 숫자만 세요. 같은 사람이 폰·PC 두 곳에서 쓰면 기기 2개로 셉니다.</div>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -436,7 +449,7 @@ let cloud=null, user=null, cloudTimer=null, cloudBusy=false, cloudPending=false;
 function loadLocal(){try{const s=localStorage.getItem(LS_KEY);if(s)return JSON.parse(s);}catch(e){}return null;}
 function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 function normalize(s){const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),s||{});if(!Array.isArray(o.times)||!o.times.length)o.times=DEFAULT.times.slice();if(!Array.isArray(o.prayers))o.prayers=[];if(!o.shown||typeof o.shown!=='object')o.shown={};if(!o.slotDone||typeof o.slotDone!=='object')o.slotDone={};return o;}
-function save(){state.updatedAt=Date.now();saveLocal();clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,800);}
+function save(){state.updatedAt=Date.now();saveLocal();if(typeof statPing==='function')statPing();clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,800);}
 async function pushCloud(){if(!cloud||!user)return;if(cloudBusy){cloudPending=true;return;}cloudBusy=true;try{await cloud.save(user.uid,JSON.parse(JSON.stringify(state)));setSync('저장됨');}catch(e){setSync('저장 실패 · 인터넷을 확인해 주세요');}cloudBusy=false;if(cloudPending){cloudPending=false;pushCloud();}}
 let syncText='';function setSync(t){syncText=t;const e=document.getElementById('syncState');if(e)e.textContent=t;}
 const isApp=/[?&](app|pray)=1/.test(location.search)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -449,8 +462,18 @@ function launchPopup(){
   state.times.forEach(t=>{if(t<=hm(new Date()))state.shown[d+' '+t]=true;});save();
   openPopup(slot,false,false,true);
 }
+var ADMIN_EMAIL='rachelsykang@gmail.com';
+function isAdmin(){return !!(user&&user.email===ADMIN_EMAIL);}
+var pingT=null,lastPing=0;
+function statPing(){clearTimeout(pingT);pingT=setTimeout(async()=>{if(!cloud||!cloud.ping)return;const now=Date.now();if(now-lastPing<60000){statPing();return;}lastPing=now;try{await cloud.ping({today:todayStr(),uid:user?user.uid:null,push:pushReady,prayers:state.prayers.length});}catch(e){}},2500);}
+async function renderStats(){const w=$('statsWrap');if(!w)return;if(!isAdmin()||!cloud||!cloud.adminStats){w.classList.add('hide');return;}w.classList.remove('hide');
+  $('statsNote').textContent='불러오는 중…';
+  try{const r=await cloud.adminStats(todayStr());const g=$('statsGrid');g.textContent='';
+    [['지금까지 쓴 기기',r.devices],['로그인한 계정',r.accounts],['오늘 연 기기',r.todayN],['최근 7일 연 기기',r.weekN],['알림 켠 기기',r.pushN],['등록된 기도제목',r.prayers]].forEach(([t,n])=>g.appendChild(el('div',{class:'stat'},[el('b',{text:String(n)}),el('span',{text:t})])));
+    $('statsNote').textContent=todayStr()+' '+new Date().toTimeString().slice(0,5)+' 기준';
+  }catch(e){$('statsNote').textContent='불러오지 못했어요 (보안 규칙 적용 전이면 이렇게 나와요)';}}
 async function onUser(u){
-  user=u||null;renderAccount();
+  user=u||null;renderAccount();statPing();
   if(!user){setTimeout(launchPopup,300);return;}
   setSync('불러오는 중…');
   try{
@@ -460,6 +483,7 @@ async function onUser(u){
   }catch(e){setSync('계정 정보를 불러오지 못했어요');}
   launchPopup();
   afterLoginPush();
+  if(view==='alarm')renderStats();
 }
 function authMsg(e){const c=e&&e.code||'';
   if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
@@ -934,8 +958,10 @@ function renderAlarm(){
   state.times.forEach(t=>tc.appendChild(el('span',{class:'timechip'},[t,el('button',{'aria-label':t+' 지우기',text:'×',onclick:()=>{if(state.times.length<=1){toast('기도 시간은 하나 이상 있어야 해요');return;}state.times=state.times.filter(x=>x!==t);save();renderAlarm();}})])));
   $('senderName').value=state.sender||'';renderThemes();renderAppFonts();
   renderPush();
+  renderStats();
 }
 $('addTimeBtn').addEventListener('click',()=>{const v=$('newTime').value;if(!/^\d{2}:\d{2}$/.test(v))return;if(state.times.includes(v)){toast('이미 있는 시간이에요');return;}state.times.push(v);sortTimes();save();renderAlarm();renderToday();});
+$('statsBtn').addEventListener('click',renderStats);
 $('senderName').addEventListener('change',()=>{state.sender=$('senderName').value.trim();save();});
 /* ---------- 푸시 알림 ---------- */
 const PUSH_OFF_KEY='prayer-push-off';

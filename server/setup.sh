@@ -14,20 +14,10 @@ for role in roles/cloudbuild.builds.builder roles/datastore.user roles/firebasec
 done
 echo "2-1 저장소 규칙 바꾸는 중..."
 T=$(gcloud auth print-access-token)
+curl -sfL "https://sylhot302.github.io/prayer/firestore.rules?t=$RANDOM" -o /tmp/prayer.rules
 python3 - > /tmp/prayer_rules.json <<'PYEOF'
 import json
-rules = """rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /prayer_users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      match /devices/{deviceId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
-      }
-    }
-  }
-}
-"""
+rules = open("/tmp/prayer.rules").read()
 print(json.dumps({"source": {"files": [{"name": "firestore.rules", "content": rules}]}}))
 PYEOF
 RS=$(curl -s -X POST -H "Authorization: Bearer $T" -H "x-goog-user-project: $P" -H "Content-Type: application/json" \
@@ -49,7 +39,7 @@ KEY_FILE=$HOME/.prayer-push-key
 [ -f $KEY_FILE ] || openssl rand -hex 24 > $KEY_FILE
 KEY=$(cat $KEY_FILE)
 echo "4/5 서버 기능 올리는 중... (3~5분)"
-gcloud functions deploy prayerPush --gen2 --runtime=nodejs20 --region=$R --source=. \
+gcloud functions deploy prayerPush --gen2 --runtime=nodejs22 --region=$R --source=. \
   --entry-point=prayerPush --trigger-http --allow-unauthenticated --memory=256Mi \
   --timeout=60s --max-instances=2 --service-account=$SA --set-env-vars=PUSH_KEY=$KEY --quiet
 URL=$(gcloud functions describe prayerPush --gen2 --region=$R --format='value(serviceConfig.uri)')
