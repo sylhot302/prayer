@@ -340,6 +340,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
           <button class="btn" id="saveImgBtn">이미지 저장</button>
           <button class="btn" id="copyImgBtn">이미지 복사</button>
         </div>
+        <button class="btn block" id="linkBtn" style="border:1.5px solid var(--accent);color:var(--accent);font-weight:700">🔗 링크로 보내기</button>
         <p class="note" id="shareNote">폰에서는 공유 창이 열리면 카카오톡을 고르세요. 공유 창이 안 열리면 이미지가 저장되니, 카톡에서 사진으로 보내면 됩니다.</p>
       </div>
     </div>
@@ -373,6 +374,8 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     <div class="panel"><div class="fontrow" id="appFonts"></div><div class="note" style="margin-top:10px">말씀과 기도문은 단정한 명조(고운바탕)로 보여요.</div></div>
     <div class="sec-head"><h2>보내는 사람 이름</h2></div>
     <div class="panel"><label class="field">카드에 들어갈 이름<input id="senderName" placeholder="이름" maxlength="20"></label></div>
+    <div class="sec-head"><h2>내가 보낸 링크</h2><span class="hand">끄면 더 이상 안 보여요</span></div>
+    <div class="panel"><ul class="list" id="sentList" style="gap:8px"></ul><div class="note" id="sentEmpty">아직 보낸 링크가 없어요.</div></div>
     <div class="hide" id="statsWrap">
       <div class="sec-head"><h2>사용자 현황</h2><span class="hand">레이첼만 보여요</span></div>
       <div class="panel">
@@ -410,6 +413,20 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     <div class="modal-acts">
       <button class="btn primary" style="flex:1.4" id="askYes">알림 받기</button>
       <button class="btn" style="flex:1" id="askLater">나중에</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg hide" id="linkBox" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+  <div class="modal">
+    <div style="padding:24px 24px 4px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center" id="linkIcon">!</div>
+      <div id="linkTitle" style="font-family:var(--serif);font-size:21px;font-weight:800;line-height:1.45;margin-top:14px">잠깐! 기도에는 개인 정보가<br>포함되어 있을 수 있어요.</div>
+      <p id="linkBody" style="margin:8px 0 0;font-size:15px;line-height:1.7">링크를 갖고 있는 모든 사람이 기도 내용을 볼 수 있습니다. 공유에 꼭 주의해 주세요!</p>
+      <p class="note" id="linkNote" style="margin-top:10px">보낸 링크는 설정 › 내가 보낸 링크에서 언제든 끌 수 있어요.</p>
+    </div>
+    <div class="modal-acts" id="linkActs">
+      <button class="btn primary" style="flex:1.4" id="linkGo">확인하고 링크 보내기</button>
+      <button class="btn" style="flex:1" id="linkCancel">취소</button>
     </div>
   </div>
 </div>
@@ -492,7 +509,7 @@ async function onUser(u){
   setSync('불러오는 중…');
   try{
     const remote=await cloud.load(user.uid);
-    if(remote){const r=normalize(remote);const ids=new Set(r.prayers.map(p=>p.id));state.prayers.forEach(p=>{if(!ids.has(p.id))r.prayers.push(p);});if(!r.sender)r.sender=state.sender;state=r;}
+    if(remote){const r=normalize(remote);const ids=new Set(r.prayers.map(p=>p.id));state.prayers.forEach(p=>{if(!ids.has(p.id))r.prayers.push(p);});if(!r.sender)r.sender=state.sender;const lk=new Set((r.sentLinks||[]).map(x=>x.id));r.sentLinks=(r.sentLinks||[]).concat((state.sentLinks||[]).filter(x=>!lk.has(x.id)));state=r;}
     saveLocal();await pushCloud();renderAll();
   }catch(e){setSync('계정 정보를 불러오지 못했어요');}
   stateReady=true;
@@ -968,12 +985,58 @@ $('shareBtn').addEventListener('click',async()=>{
 $('saveImgBtn').addEventListener('click',async()=>{try{const r=await saveAll();if(r.ok)toast(r.n>1?'이미지 '+r.n+'장을 저장했어요':'이미지를 저장했어요');}catch(e){toast('저장하지 못했어요');}});
 $('copyImgBtn').addEventListener('click',async()=>{try{await copyAndAdvance();}catch(e){toast('이 기기에서는 복사가 안 돼요. 이미지 저장을 써 주세요.');}});
 
+/* ---------- 기도 카드 링크 ---------- */
+const CARD_BASE=location.origin+location.pathname.replace(/[^/]*$/,'')+'c.html?id=';
+function rid(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%55]).join('');}
+function linkModal(mode,url){
+  const box=$('linkBox');box.classList.remove('hide');
+  if(mode==='warn'){$('linkIcon').textContent='!';$('linkTitle').innerHTML='잠깐! 기도에는 개인 정보가<br>포함되어 있을 수 있어요.';$('linkBody').textContent='링크를 갖고 있는 모든 사람이 기도 내용을 볼 수 있습니다. 공유에 꼭 주의해 주세요!';$('linkNote').textContent='보낸 링크는 설정 › 내가 보낸 링크에서 언제든 끌 수 있어요.';
+    $('linkGo').textContent='확인하고 링크 보내기';$('linkGo').disabled=false;$('linkGo').dataset.url='';$('linkCancel').textContent='취소';}
+  else if(mode==='busy'){$('linkGo').textContent='링크 만드는 중…';$('linkGo').disabled=true;}
+  else if(mode==='done'){$('linkIcon').textContent='♥';$('linkTitle').textContent='링크가 만들어졌어요';$('linkBody').textContent=url;$('linkNote').textContent='아래 버튼으로 카톡에 보내거나, 복사해서 붙여 넣으세요.';
+    $('linkGo').disabled=false;$('linkGo').textContent=navigator.share?'카톡 등으로 보내기':'링크 복사';$('linkGo').dataset.url=url;$('linkCancel').textContent=navigator.share?'링크 복사':'닫기';$('linkCancel').dataset.url=url;}
+}
+async function cardImagesForLink(){
+  await ensureFonts();pages=paginate(tpl);
+  for(const [w,q] of [[864,0.82],[864,0.7],[720,0.68],[640,0.6]]){
+    const out=[];let total=0;
+    for(let i=0;i<Math.min(pages.length,4);i++){const c=document.createElement('canvas');c.width=W;c.height=H;renderPage(c.getContext('2d'),tpl,i);
+      const s=document.createElement('canvas');s.width=w;s.height=Math.round(w*H/W);s.getContext('2d').drawImage(c,0,0,s.width,s.height);const d=s.toDataURL('image/jpeg',q);out.push(d);total+=d.length;}
+    renderPage(main.getContext('2d'),tpl,curPage);
+    if(total<880000)return out;
+  }
+  throw new Error('too big');
+}
+$('linkBtn').addEventListener('click',()=>{if(!cloud||!cloud.createCardLink){toast('링크 기능을 준비하는 중이에요. 잠시 뒤 다시 눌러 주세요.');return;}linkModal('warn');});
+$('linkCancel').addEventListener('click',async()=>{const u=$('linkCancel').dataset.url;if(u&&$('linkCancel').textContent==='링크 복사'){try{await navigator.clipboard.writeText(u);toast('링크를 복사했어요');}catch(e){toast('복사가 안 돼요. 주소를 길게 눌러 복사해 주세요.');}return;}$('linkBox').classList.add('hide');$('linkCancel').dataset.url='';});
+$('linkBox').addEventListener('click',e=>{if(e.target.id==='linkBox'){$('linkBox').classList.add('hide');$('linkCancel').dataset.url='';}});
+$('linkGo').addEventListener('click',async()=>{
+  const url=$('linkGo').dataset.url;
+  if(url){const from=$('cFrom').value.trim();
+    if(navigator.share){try{await navigator.share({title:'기도 카드가 도착했어요',text:(from?from+'님이':'누군가')+' 당신을 위해 기도했어요 ♥',url});}catch(e){}}
+    else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카톡에 붙여 넣으세요.');}catch(e){toast('주소를 길게 눌러 복사해 주세요.');}}
+    return;}
+  linkModal('busy');
+  try{const imgs=await cardImagesForLink();const id=rid(24),secret=rid(32);const from=$('cFrom').value.trim();
+    await cloud.createCardLink(id,secret,imgs,from);
+    const p=selPrayer();state.sentLinks=state.sentLinks||[];state.sentLinks.unshift({id,secret,who:p?p.who:'',date:todayStr()});state.sentLinks=state.sentLinks.slice(0,50);save();
+    linkModal('done',CARD_BASE+id);
+  }catch(e){$('linkBox').classList.add('hide');toast(e&&e.message==='too big'?'카드가 너무 커서 링크를 못 만들었어요. 장 수를 줄여 주세요.':'링크를 만들지 못했어요. 잠시 뒤 다시 해 주세요.');}
+});
+function renderSent(){const ul=$('sentList');if(!ul)return;ul.textContent='';const L=(state.sentLinks||[]);$('sentEmpty').classList.toggle('hide',L.length>0);
+  L.forEach(x=>{const url=CARD_BASE+x.id;ul.appendChild(el('li',{style:'display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff'},[
+    el('div',{style:'flex:1;min-width:0'},[el('div',{style:'font-weight:700',text:(x.who||'기도 카드')+(x.off?' · 꺼짐':'')}),el('div',{class:'muted small',text:x.date})]),
+    x.off?null:el('button',{class:'btn',style:'height:36px;padding:0 12px;font-size:13px',text:'복사',onclick:async()=>{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요');}catch(e){toast(url);}}}),
+    x.off?null:el('button',{class:'btn',style:'height:36px;padding:0 12px;font-size:13px',text:'끄기',onclick:async()=>{if(!confirm('이 링크를 끌까요? 끄면 받은 사람도 더 이상 볼 수 없어요.'))return;try{await cloud.closeCardLink(x.id,x.secret);x.off=true;save();renderSent();toast('링크를 껐어요');}catch(e){toast('끄지 못했어요. 잠시 뒤 다시 해 주세요.');}}})
+  ]));});}
+
 /* ---------- 알림 탭 ---------- */
 function renderAlarm(){
   sortTimes();const tc=$('timeChips');tc.textContent='';
   state.times.forEach(t=>tc.appendChild(el('span',{class:'timechip'},[t,el('button',{'aria-label':t+' 지우기',text:'×',onclick:()=>{if(state.times.length<=1){toast('기도 시간은 하나 이상 있어야 해요');return;}state.times=state.times.filter(x=>x!==t);save();renderAlarm();}})])));
   $('senderName').value=state.sender||'';renderThemes();renderAppFonts();
   renderPush();
+  renderSent();
   renderStats();
 }
 $('addTimeBtn').addEventListener('click',()=>{const v=$('newTime').value;if(!/^\d{2}:\d{2}$/.test(v))return;if(state.times.includes(v)){toast('이미 있는 시간이에요');return;}state.times.push(v);sortTimes();save();renderAlarm();renderToday();});

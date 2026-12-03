@@ -29,5 +29,26 @@ service cloud.firestore {
         && request.resource.data.prayers is int && request.resource.data.prayers >= 0 && request.resource.data.prayers < 10000
         && request.resource.data.last == request.time;
     }
+    // 기도 카드 링크: 링크(긴 번호)를 아는 사람만 한 장씩 열람. 목록 보기 불가.
+    match /prayer_card_keys/{id} {
+      allow create: if id.size() >= 20 && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['secret'])
+        && request.resource.data.secret is string && request.resource.data.secret.size() >= 20 && request.resource.data.secret.size() <= 64
+        && !exists(/databases/$(database)/documents/prayer_cards/$(id));
+    }
+    match /prayer_cards/{id} {
+      allow get: if resource.data.off == false;
+      allow create: if id.size() >= 20 && id.size() <= 40
+        && exists(/databases/$(database)/documents/prayer_card_keys/$(id))
+        && request.resource.data.keys().hasOnly(['imgs','from','created','off'])
+        && request.resource.data.off == false
+        && request.resource.data.created == request.time
+        && request.resource.data.from is string && request.resource.data.from.size() <= 20
+        && request.resource.data.imgs is list && request.resource.data.imgs.size() >= 1 && request.resource.data.imgs.size() <= 4;
+      allow update: if request.resource.data.keys().hasOnly(['imgs','from','created','off','k'])
+        && request.resource.data.off == true
+        && request.resource.data.imgs.size() == 0
+        && request.resource.data.k == get(/databases/$(database)/documents/prayer_card_keys/$(id)).data.secret;
+    }
   }
 }

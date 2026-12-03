@@ -118,6 +118,15 @@ export async function initCloud(onUser, onError) {
       return out;
     },
 
+    // 기도 카드 링크 (로그인 없이도 가능)
+    async createCardLink(id, secret, imgs, from) {
+      await F.setDoc(F.doc(db, 'prayer_card_keys', id), { secret });
+      await F.setDoc(F.doc(db, 'prayer_cards', id), { imgs, from: (from || '').slice(0, 20), created: F.serverTimestamp(), off: false });
+    },
+    async closeCardLink(id, secret) {
+      await F.setDoc(F.doc(db, 'prayer_cards', id), { imgs: [], from: '', created: F.serverTimestamp(), off: true, k: secret });
+    },
+
     async pushSupported() {
       if (!vapidKey) return false;
       try { await loadMessaging(); return true; } catch (e) { return false; }
