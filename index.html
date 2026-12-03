@@ -200,7 +200,18 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
   .q-who{flex:0 0 190px}
   .q-btn{background:var(--accent);color:#fff;border:none;font-weight:700;white-space:nowrap}
   #installBox{margin-bottom:14px}
+  #view-card .grid2>div:first-child{position:sticky;top:96px;align-self:start}
 }
+
+.e-verse{display:flex;gap:10px;align-items:center;border:1.5px solid var(--accent);border-radius:14px;background:#FFFEFB;padding:10px 12px}
+.e-verse #eVerse{flex:1;font-family:var(--serif);font-size:14px;line-height:1.6}
+.e-verse #eVerse small{display:block;color:var(--muted);font-size:12px}
+.e-sub{display:flex;gap:6px;padding:0 18px 20px}.e-sub button{border:none;background:none;font-size:14px;color:var(--muted);padding:6px 8px}
+.pcard.clickable{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.pcard.clickable:hover{border-color:var(--accent);box-shadow:0 8px 22px rgba(60,50,40,.08)}
+.pcard .hint{margin-left:auto;font-size:12px;color:var(--muted);align-self:center}
+.pagetabs{display:flex;gap:8px;justify-content:center}
+.chip.on,#cBold.on{border:1.5px solid var(--ink);background:#fff}
 </style>
 </head>
 <body>
@@ -233,7 +244,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     <div class="quick" id="quickBox">
       <div class="q-t"><div class="q-l">새 기도제목</div><div class="q-h">누구를 위해 기도할까요?</div></div>
       <input id="qWho" placeholder="대상 (예: 김OO 권사님)" maxlength="30" class="q-in q-who">
-      <input id="qTopic" placeholder="기도제목" maxlength="200" class="q-in">
+      <input id="qTopic" placeholder="기도제목 (요약)" maxlength="200" class="q-in">
       <button class="btn q-btn" id="qBtn">✎ 기도 입력하기</button>
     </div>
     <button class="panel hide" id="loginBanner" data-go="alarm" style="width:100%;text-align:left;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"><span><span class="hand" style="font-size:calc(22px*var(--hs));font-weight:var(--hw);color:var(--accent)">로그인하면</span> <span class="small">폰을 바꿔도 기도제목이 이어져요</span></span><span class="small muted">설정 ›</span></button>
@@ -260,7 +271,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
             <label class="field">대상<input id="fWho" placeholder="김OO 권사님" maxlength="30"></label>
             <label class="field">마감일<input id="fDue" type="date"></label>
           </div>
-          <label class="field">기도제목<textarea id="fTopic" placeholder="다음 주 수술, 잘 마치고 회복되도록" maxlength="200" style="min-height:80px"></textarea></label>
+          <label class="field"><span>기도제목 <b style="color:var(--accent)">(요약)</b></span><textarea id="fTopic" placeholder="한두 줄로 짧게 (예: 다음 주 수술, 잘 마치고 회복되도록) · 긴 기도는 아래 기도문 칸에" maxlength="200" style="min-height:80px"></textarea></label>
           <button class="btn accent block" id="findBtn">말씀과 기도문 찾기</button>
           <div class="note hide" id="aiNote"></div>
         </div>
@@ -270,7 +281,7 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <div id="verseOpts" style="display:flex;flex-direction:column;gap:10px"></div>
         <div><p class="step">셋, 기도문</p><p class="muted small" style="margin:2px 0 0">제안을 누르면 아래 칸에 들어가요. 직접 고쳐 써도 좋아요.</p></div>
         <div class="sugs" id="prayerSugs"></div>
-        <label class="field"><span class="sr">기도문</span><textarea id="fPrayer" placeholder="마음을 담아 직접 써도 좋아요" maxlength="400"></textarea></label>
+        <label class="field"><span class="sr">기도문</span><textarea id="fPrayer" placeholder="마음을 담아 직접 써도 좋아요" maxlength="2000"></textarea></label>
         <button class="btn primary block" id="saveBtn">저장하고 카드 만들기</button>
       </div>
     </div>
@@ -282,11 +293,14 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
       <div style="display:flex;flex-direction:column;gap:14px">
         <div><p class="step">마음을 담은 카드</p><h1>사진 한 장에<br>기도를 얹어요</h1></div>
         <div class="canvas-box"><canvas id="cardCanvas" width="1080" height="1350" aria-label="기도 카드 미리보기"></canvas></div>
+        <div class="pagetabs hide" id="pageTabs"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="field">어떤 기도제목으로 만들까요?<div style="display:flex;gap:8px"><select id="cPrayer" style="flex:1;min-width:0"></select><button class="btn" id="cEditBtn" style="flex:none;padding:0 16px">고치기</button></div></div>
+        <div class="field">카드에 넣을 내용<div class="row" id="cModes" style="gap:8px;flex-wrap:wrap">
+          <button class="chip" data-m="both">기도문 + 말씀</button><button class="chip" data-m="prayer">기도문만</button><button class="chip" data-m="verse">말씀만</button></div></div>
         <label class="field">카드 위 한 줄<input id="cHead" maxlength="40"></label>
-        <label class="field">기도문 <span class="muted small">엔터로 줄을 바꾸면 카드에도 그대로 나와요</span><textarea id="cBody" maxlength="400" style="min-height:200px"></textarea></label>
+        <label class="field">기도문 <span class="muted small">엔터로 줄을 바꾸면 카드에도 그대로 나와요</span><textarea id="cBody" maxlength="2000" style="min-height:200px"></textarea></label>
         <div class="field">기도문 글자 크기
           <div style="display:flex;align-items:center;gap:10px">
             <span class="small muted">작게</span>
@@ -300,9 +314,12 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <div class="tpls" id="cTpls"></div>
         <div class="label">사진</div>
         <div class="photos" id="cPhotos"></div>
+        <div class="field">사진 농도 <span class="muted small">글씨가 잘 안 보이면 흐리게 해 보세요</span>
+          <div style="display:flex;align-items:center;gap:10px"><span class="small muted">진하게</span><input type="range" id="cFade" min="0" max="10" step="1" value="0" style="flex:1;accent-color:var(--accent)" aria-label="사진 농도"><span class="small muted">흐리게</span></div></div>
         <input type="file" accept="image/*" id="cPhoto" class="sr">
         <div class="label">글씨체</div>
         <div class="fontrow" id="cFonts"></div>
+        <div><button class="chip" id="cBold" style="font-weight:800">가 굵게</button></div>
         <div id="paperBox">
           <div class="label">종이 색</div>
           <div class="row" id="cPapers" style="margin-top:12px">
@@ -385,16 +402,23 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 </div>
 <div class="modal-bg hide" id="editBox" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="modal">
-    <div style="padding:22px 24px 4px"><div class="muted small">기도제목 고치기</div><div id="editTitle" style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:2px">내용을 고쳐 주세요</div></div>
-    <div style="padding:12px 24px 0;display:flex;flex-direction:column;gap:12px">
-      <label class="field">대상<input id="eWho" maxlength="30"></label>
-      <label class="field">기도제목<textarea id="eTopic" maxlength="200" style="min-height:90px"></textarea></label>
-      <label class="field">마감일<input id="eDue" type="date"></label>
+    <div style="padding:22px 24px 4px"><div class="muted small">기도제목 고치기</div><div id="editTitle" style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:2px"></div></div>
+    <div style="padding:12px 24px 0;display:flex;flex-direction:column;gap:14px">
+      <div class="row2"><label class="field">대상<input id="eWho" maxlength="30"></label><label class="field">마감일<input id="eDue" type="date"></label></div>
+      <label class="field"><span>기도제목 <b style="color:var(--accent)">(요약)</b></span><textarea id="eTopic" maxlength="200" style="min-height:70px" placeholder="한두 줄로 짧게"></textarea></label>
+      <div class="field">함께 보낼 말씀
+        <div class="e-verse"><div id="eVerse"></div><button class="btn" id="eVerseBtn" style="height:36px;padding:0 14px;font-size:13px;flex:none">바꾸기</button></div>
+        <div id="eVerseList" class="hide" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto"></div></div>
+      <label class="field">기도문<textarea id="ePrayer" maxlength="2000" style="min-height:170px"></textarea></label>
+      <div class="field"><span>기도 시간 <span class="muted small">모든 기도제목에 함께 적용돼요</span></span>
+        <div class="timechips" id="eTimes"></div>
+        <div style="display:flex;gap:8px"><input type="time" id="eNewTime" value="09:00" style="flex:1;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#FFFEFB"><button class="btn" id="eAddTime" style="height:44px">시간 추가</button></div></div>
     </div>
     <div class="modal-acts">
       <button class="btn primary" style="flex:1.4" id="eSave">저장</button>
       <button class="btn" style="flex:1" id="eCancel">닫기</button>
     </div>
+    <div class="e-sub"><button id="eCard" style="color:var(--accent);font-weight:700">카드 만들기</button><button id="eDone">응답됐어요</button><button id="eDel">지우기</button></div>
   </div>
 </div>
 <div class="toast hide" id="toast"></div>
@@ -531,15 +555,13 @@ function renderToday(){
   $('emptyBox').classList.toggle('hide',act.length>0);
   $('activeHead').classList.toggle('hide',!act.length);
   act.forEach(p=>{
-    ul.appendChild(el('li',{class:'pcard'},[
+    ul.appendChild(el('li',{class:'pcard clickable',title:'눌러서 고치기',onclick:()=>openEdit(p)},[
       el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},[el('span',{class:'who',text:p.who}),el('span',{class:'dday',text:dday(p.due)+' · '+mdKo(p.due)})]),
       el('div',{class:'title',text:p.topic}),
       p.verse?el('div',{class:'verse',text:'“'+p.verse.text+'” '+p.verse.ref}):null,
       el('div',{class:'acts'},[
-        el('button',{text:'카드 만들기',onclick:()=>{cardSel=p.id;go('card');}}),
-        el('button',{text:'고치기',onclick:()=>openEdit(p)}),
-        el('button',{text:'응답됐어요',onclick:()=>{p.done=true;p.doneAt=todayStr();save();renderToday();toast('응답 노트에 옮겼어요. 감사해요.');}}),
-        el('button',{text:'지우기',onclick:()=>{if(confirm('이 기도제목을 지울까요?')){state.prayers=state.prayers.filter(x=>x.id!==p.id);save();renderToday();}}})
+        el('button',{text:'카드 만들기',onclick:e=>{e.stopPropagation();cardSel=p.id;go('card');}}),
+        el('span',{class:'hint',text:'눌러서 고치기 ›'})
       ])
     ]));
   });
@@ -639,8 +661,8 @@ function renderCardView(){
   loadPhoto(photoIdx).then(()=>{drawAll();});
 }
 function josa(w,a,b){const c=(w||'').trim().slice(-1).charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return w+(((c-0xAC00)%28)?a:b);return w+a+'('+b+')';}
-function defaultHead(p){if(!p)return '당신을 위한 기도';const w=p.who.trim().split(/\s+/).pop()||p.who;return josa(w,'을','를')+' 위한 기도';}
-function fillCardFields(){const p=selPrayer();bodyScale=p&&p.cardScale?p.cardScale:0;$('cScale').value=String(bodyScale);$('cHead').value=p?(p.cardHead!=null?p.cardHead:defaultHead(p)):defaultHead(null);$('cBody').value=p?(p.prayer||''):'오늘도 이름 불러 기도할게요. 주님의 평안이 함께하시길.';$('cFrom').value=state.sender||'';}
+function defaultHead(p,mode){const k=(mode||cardMode)==='verse'?'말씀':'기도';if(!p)return '당신을 위한 '+k;const w=p.who.trim().split(/\s+/).pop()||p.who;return josa(w,'을','를')+' 위한 '+k;}
+function fillCardFields(){const p=selPrayer();bodyScale=p&&p.cardScale?p.cardScale:0;$('cScale').value=String(bodyScale);cardMode=p&&p.cardMode?p.cardMode:'both';photoFade=p&&p.cardFade?p.cardFade:0;cardBold=!!(p&&p.cardBold);curPage=0;$('cFade').value=String(photoFade);syncCardOpts();$('cHead').value=p?(p.cardHead!=null?p.cardHead:defaultHead(p)):defaultHead(null);$('cBody').value=p?(p.prayer||''):'오늘도 이름 불러 기도할게요. 주님의 평안이 함께하시길.';$('cFrom').value=state.sender||'';}
 function buildPickers(){
   thumbsBuilt=true;
   const tp=$('cTpls');TPLS.forEach(t=>{const c=el('canvas',{width:216,height:270});c.dataset.t=t.id;tp.appendChild(el('button',{class:'tpl','data-t':t.id,'aria-label':t.name+' 틀',onclick:()=>{tpl=t.id;updatePickers();drawAll();}},[c,el('span',{text:t.name})]));});
@@ -665,14 +687,37 @@ $('cBody').addEventListener('change',()=>{const p=selPrayer();if(p){p.prayer=$('
 $('cScale').addEventListener('input',()=>{bodyScale=Number($('cScale').value)||0;const p=selPrayer();if(p){p.cardScale=bodyScale;save();}drawAll();});
 $('cScaleReset').addEventListener('click',()=>{bodyScale=0;$('cScale').value='0';const p=selPrayer();if(p){p.cardScale=0;save();}drawAll();});
 $('cHead').addEventListener('change',()=>{const p=selPrayer();if(p){p.cardHead=$('cHead').value.trim();save();}});
-let editing=null;
-function openEdit(p){if(!p){toast('먼저 기도제목을 저장해 주세요');return;}editing=p;$('eWho').value=p.who;$('eTopic').value=p.topic;$('eDue').value=p.due;$('editBox').classList.remove('hide');}
+function syncCardOpts(){document.querySelectorAll('#cModes .chip').forEach(b=>b.classList.toggle('on',b.dataset.m===cardMode));$('cBold').classList.toggle('on',cardBold);}
+$('cModes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=selPrayer();const old=cardMode;cardMode=b.dataset.m;
+  if(p){p.cardMode=cardMode;const h=$('cHead').value.trim();if(p.cardHead==null||p.cardHead===defaultHead(p,old)||h===defaultHead(p,old)){delete p.cardHead;$('cHead').value=defaultHead(p);}save();}
+  else $('cHead').value=defaultHead(null);
+  curPage=0;syncCardOpts();drawAll();});
+$('cFade').addEventListener('input',()=>{photoFade=Number($('cFade').value)||0;const p=selPrayer();if(p){p.cardFade=photoFade;save();}drawAll();});
+$('cBold').addEventListener('click',()=>{cardBold=!cardBold;const p=selPrayer();if(p){p.cardBold=cardBold;save();}syncCardOpts();drawAll();});
+/* ---------- 기도 고치기 창 ---------- */
+let editing=null,editVerse=null;
+function verseView(){const box=$('eVerse');box.textContent='';if(editVerse){box.appendChild(document.createTextNode('“'+editVerse.text+'”'));box.appendChild(el('small',{text:editVerse.ref}));}else box.appendChild(el('span',{class:'muted',text:'아직 고른 말씀이 없어요'}));}
+function renderETimes(){sortTimes();const tc=$('eTimes');tc.textContent='';state.times.forEach(t=>tc.appendChild(el('span',{class:'timechip'},[t,el('button',{'aria-label':t+' 지우기',text:'×',onclick:()=>{if(state.times.length<=1){toast('기도 시간은 하나 이상 있어야 해요');return;}state.times=state.times.filter(x=>x!==t);save();renderETimes();renderToday();}})])));}
+$('eAddTime').addEventListener('click',()=>{const v=$('eNewTime').value;if(!/^\d{2}:\d{2}$/.test(v))return;if(state.times.includes(v)){toast('이미 있는 시간이에요');return;}state.times.push(v);sortTimes();save();renderETimes();renderToday();toast(v+' 기도 시간을 더했어요');});
+function openEdit(p){if(!p){toast('먼저 기도제목을 저장해 주세요');return;}editing=p;editVerse=p.verse?{ref:p.verse.ref,text:p.verse.text}:null;
+  $('editTitle').textContent=p.who;$('eWho').value=p.who;$('eTopic').value=p.topic;$('eDue').value=p.due;$('ePrayer').value=p.prayer||'';
+  $('eVerseList').classList.add('hide');verseView();renderETimes();$('editBox').classList.remove('hide');$('editBox').querySelector('.modal').scrollTop=0;}
+$('eVerseBtn').addEventListener('click',()=>{const list=$('eVerseList');if(!list.classList.contains('hide')){list.classList.add('hide');return;}
+  list.textContent='';const vs=fallbackVerses($('eTopic').value.trim()||(editing&&editing.topic)||'');
+  vs.forEach(v=>list.appendChild(el('button',{class:'verse-opt'+(editVerse&&editVerse.ref===v.ref?' on':''),onclick:()=>{editVerse={ref:v.ref,text:v.text};verseView();list.classList.add('hide');}},[el('span',{class:'dot'}),el('span',{},[el('div',{style:'font-family:var(--serif);line-height:1.6;font-size:14px',text:v.text}),el('div',{class:'muted small',text:v.ref})])])));
+  list.classList.remove('hide');});
+function applyEdit(){const p=editing;if(!p)return false;const who=$('eWho').value.trim(),topic=$('eTopic').value.trim(),due=$('eDue').value;
+  if(!who){toast('대상을 적어 주세요');return false;}if(!topic){toast('기도제목을 적어 주세요');return false;}if(!due){toast('마감일을 골라 주세요');return false;}
+  const oldHeads=[defaultHead(p,'both'),defaultHead(p,'verse')];p.who=who;p.topic=topic;p.due=due;p.verse=editVerse;p.prayer=$('ePrayer').value.replace(/\s+$/,'');
+  if(oldHeads.includes(p.cardHead))delete p.cardHead;save();return true;}
+function closeEdit(){$('editBox').classList.add('hide');}
 $('cEditBtn').addEventListener('click',()=>openEdit(state.prayers.find(x=>x.id===cardSel)));
-$('eCancel').addEventListener('click',()=>$('editBox').classList.add('hide'));
-$('eSave').addEventListener('click',()=>{const p=editing;if(!p)return;const who=$('eWho').value.trim(),topic=$('eTopic').value.trim(),due=$('eDue').value;
-  if(!who){toast('대상을 적어 주세요');return;}if(!topic){toast('기도제목을 적어 주세요');return;}if(!due){toast('마감일을 골라 주세요');return;}
-  const oldHead=defaultHead(p);p.who=who;p.topic=topic;p.due=due;if(p.cardHead===oldHead)delete p.cardHead;save();$('editBox').classList.add('hide');toast('고쳤어요');
-  if(view==='card')renderCardView();else renderToday();});
+$('eCancel').addEventListener('click',closeEdit);
+$('editBox').addEventListener('click',e=>{if(e.target.id==='editBox')closeEdit();});
+$('eSave').addEventListener('click',()=>{if(!applyEdit())return;closeEdit();toast('고쳤어요');if(view==='card')renderCardView();else renderToday();});
+$('eCard').addEventListener('click',()=>{const p=editing;if(!applyEdit())return;closeEdit();cardSel=p.id;go('card');});
+$('eDone').addEventListener('click',()=>{const p=editing;if(!p)return;p.done=true;p.doneAt=todayStr();save();closeEdit();renderToday();toast('응답 노트에 옮겼어요. 감사해요.');});
+$('eDel').addEventListener('click',()=>{const p=editing;if(!p)return;if(!confirm('이 기도제목을 지울까요?'))return;state.prayers=state.prayers.filter(x=>x.id!==p.id);save();closeEdit();if(view==='card')renderCardView();else renderToday();});
 $('cPhoto').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(userPhotoUrl)URL.revokeObjectURL(userPhotoUrl);userPhotoUrl=URL.createObjectURL(f);
@@ -691,38 +736,50 @@ function fillPaper(x,y,w,h,color){cx.fillStyle=color;cx.fillRect(x,y,w,h);cx.sav
 const lumCache=new Map();
 function lum(img){if(!img)return {top:.8,mid:.8,bot:.8,all:.8};if(lumCache.has(img))return lumCache.get(img);const c=document.createElement('canvas');c.width=24;c.height=30;const g=c.getContext('2d');coverDraw(g,img,0,0,24,30);let r={top:0,mid:0,bot:0,all:0};try{const d=g.getImageData(0,0,24,30).data;const band=(y0,y1)=>{let s=0,n=0;for(let y=y0;y<y1;y++)for(let x=0;x<24;x++){const i=(y*24+x)*4;s+=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255;n++;}return s/n;};r={top:band(0,12),mid:band(9,21),bot:band(18,30),all:band(0,30)};}catch(e){r={top:.8,mid:.8,bot:.8,all:.8};}lumCache.set(img,r);return r;}
 function coverDraw(g,img,x,y,w,h){const r=Math.max(w/img.naturalWidth,h/img.naturalHeight);const iw=img.naturalWidth*r,ih=img.naturalHeight*r;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore();}
-function drawPhoto(x,y,w,h){const img=curPhoto();if(img)coverDraw(cx,img,x,y,w,h);else{cx.fillStyle='#E9DCC9';cx.fillRect(x,y,w,h);}}
+function drawPhoto(x,y,w,h,noFade){const img=curPhoto();if(img)coverDraw(cx,img,x,y,w,h);else{cx.fillStyle='#E9DCC9';cx.fillRect(x,y,w,h);}if(!noFade&&photoFade>0){cx.fillStyle='rgba(255,252,247,'+(photoFade*0.075)+')';cx.fillRect(x,y,w,h);}}
 function wrap(text,maxW){const out=[];String(text||'').split(/\n/).forEach(para=>{if(!para.trim()){out.push('');return;}const words=para.split(/(\s+)/);let line='';words.forEach(w=>{if(!w)return;const test=line+w;if(cx.measureText(test).width<=maxW){line=test;return;}if(line.trim()){out.push(line.trim());line='';}if(cx.measureText(w).width<=maxW){line=w.trimStart();return;}for(const ch of w){if(cx.measureText(line+ch).width>maxW){out.push(line);line=ch;}else line+=ch;}});if(line.trim())out.push(line.trim());});return out;}
-function fontStr(size,fk,weight){const f=FONTS[fk]||FONTS.gowun;return (weight||f.w)+' '+Math.round(size*f.k)+'px "'+f.fam+'", "Gowun Batang", serif';}
+function fontStr(size,fk,weight){const f=FONTS[fk]||FONTS.gowun;return (cardBold?'700':(weight||f.w))+' '+Math.round(size*f.k)+'px "'+f.fam+'", "Gowun Batang", serif';}
 function block(text,size,maxW,lh,fk,weight){fk=fk||fontKey;cx.font=fontStr(size,fk,weight);const px=Math.round(size*(FONTS[fk]||FONTS.gowun).k);const lines=text?wrap(text,maxW):[];return {lines,px,lh:px*lh,h:lines.length*px*lh,size,fk,weight};}
 function fit(text,size,maxW,lh,maxH,minSize,fk,weight){let s=size,b=block(text,s,maxW,lh,fk,weight);while(b.h>maxH&&s>minSize){s-=2;b=block(text,s,maxW,lh,fk,weight);}return b;}
 function fitKeep(text,size,maxW,lh,maxH,minSize,fk,weight){fk=fk||fontKey;const raw=String(text||'').split(/\n/);let z=size;while(z>=minSize){cx.font=fontStr(z,fk,weight);const ok=raw.every(l=>cx.measureText(l.trim()).width<=maxW);const b=block(text,z,maxW,lh,fk,weight);if(ok&&b.h<=maxH)return b;z-=2;}return fit(text,size,maxW,lh,maxH,minSize,fk,weight);}
-let bodyScale=0;
-function bodyFit(text,size,maxW,lh,maxH,minSize,fk,weight,bigH){fk=fk||fontKey;const base=fitKeep(text,size,maxW,lh,maxH,minSize,fk,weight);if(!bodyScale)return base;
+let bodyScale=0,cardMode='both',photoFade=0,cardBold=false,forcedSize=null,overflowFlag=false,lastBodySize=0,pageData=null,pageLabel='',pages=[],pageSize=null,curPage=0;
+function bodyFit(text,size,maxW,lh,maxH,minSize,fk,weight,bigH){fk=fk||fontKey;const r=bodyFit0(text,size,maxW,lh,maxH,minSize,fk,weight,bigH);lastBodySize=r.size;if(r.h>Math.max(maxH,bodyScale>0?(bigH||0):0)+2)overflowFlag=true;return r;}
+let verseOnlyNow=false;
+function bodyFit0(text,size,maxW,lh,maxH,minSize,fk,weight,bigH){if(forcedSize)return block(text,forcedSize,maxW,lh,fk,weight);const base=verseOnlyNow?fit(text,size,maxW,lh,maxH,minSize,fk,weight):fitKeep(text,size,maxW,lh,maxH,minSize,fk,weight);if(!bodyScale)return base;
   const target=Math.max(14,Math.min(110,Math.round(base.size*(1+0.1*bodyScale))));
   if(bodyScale<0)return block(text,target,maxW,lh,fk,weight);
   return fit(text,target,maxW,lh,Math.max(maxH,bigH||0),base.size,fk,weight);}
 function drawBlock(b,x,y,align,color,shadow){if(!b.lines.length)return y;cx.save();cx.font=fontStr(b.size,b.fk,b.weight);cx.fillStyle=color;cx.textAlign=align;cx.textBaseline='top';if(shadow){cx.shadowColor=shadow;cx.shadowBlur=18;}b.lines.forEach((l,i)=>cx.fillText(l,x,y+i*b.lh+(b.lh-b.px)/2));cx.restore();return y+b.h;}
-function cardData(){const p=selPrayer();const v=p&&p.verse?p.verse:{ref:'빌립보서 4:6',text:'아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라'};return {head:$('cHead').value.trim(),body:$('cBody').value.trim(),from:$('cFrom').value.trim(),verse:v.text,ref:v.ref};}
+function baseCardData(){const p=selPrayer();const v=p&&p.verse?p.verse:{ref:'빌립보서 4:6',text:'아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라'};
+  const head=$('cHead').value.trim(),body=$('cBody').value.replace(/^\s*\n|\s+$/g,''),from=$('cFrom').value.trim();
+  if(cardMode==='prayer')return {head,body,from,verse:'',ref:''};
+  if(cardMode==='verse')return {head,body:v.text,from,verse:'',ref:v.ref,verseOnly:true};
+  return {head,body,from,verse:v.text,ref:v.ref};}
+function cardData(){return pageData||baseCardData();}
+function refText(d){return d.ref?'('+d.ref+')':'';}
 function stack(items,gapDefault){let h=0;items.forEach((it,i)=>{if(!it.b.lines.length)return;h+=it.b.h+(i?(it.gap!=null?it.gap:gapDefault):0);});return h;}
 function drawStack(items,x,y,align,gapDefault){let first=true;items.forEach(it=>{if(!it.b.lines.length)return;if(!first)y+=(it.gap!=null?it.gap:gapDefault);first=false;y=drawBlock(it.b,x,y,align,it.color,it.shadow);});return y;}
 function sprig(x,y,s,color){cx.save();cx.translate(x,y);cx.scale(s,s);cx.strokeStyle=color;cx.fillStyle=color;cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(10,-60,30,-120,60,-180);cx.stroke();for(let i=0;i<6;i++){const t=0.15+i*0.14;const px=t*60*(1+t*0.2),py=-t*180;const side=i%2?1:-1;cx.save();cx.translate(px,py);cx.rotate(side*0.9-0.3);cx.beginPath();cx.ellipse(side*16,0,18,7,0,0,Math.PI*2);cx.globalAlpha=0.85;cx.fill();cx.restore();}cx.restore();}
 
-function render(ctx,tid){
-  cx=ctx;const d=cardData();const t=TPLS.find(x=>x.id===tid)||TPLS[0];
+let pageInk='rgba(59,46,37,.55)';
+function render(ctx,tid){pageInk='rgba(90,70,55,.6)';renderCore(ctx,tid);if(pageLabel){cx.save();cx.font='600 26px Pretendard, "Noto Sans KR", sans-serif';cx.fillStyle=pageInk;cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(pageLabel,W/2,H-44);cx.restore();}}
+function renderCore(ctx,tid){
+  cx=ctx;const d=cardData();verseOnlyNow=!!d.verseOnly;const t=TPLS.find(x=>x.id===tid)||TPLS[0];
   cx.clearRect(0,0,W,H);cx.textAlign='left';
   if(t.fam==='A'){
-    drawPhoto(0,0,W,H);const L=lum(curPhoto());
+    drawPhoto(0,0,W,H,true);const L=lum(curPhoto());
     const region=tid==='sun-top'?L.top:tid==='sun-bottom'?L.bot:L.mid;const light=region>0.55;
+    if(photoFade>0){cx.fillStyle=light?'rgba(255,251,245,'+(photoFade*0.07)+')':'rgba(20,14,10,'+(photoFade*0.055)+')';cx.fillRect(0,0,W,H);}
+    pageInk=light?'rgba(59,46,37,.6)':'rgba(255,255,255,.75)';
     const ink=light?'#3B2E25':'#FFFFFF', sub=light?'#6B5646':'#F6E6D2', glow=light?'rgba(255,250,240,0.9)':'rgba(0,0,0,0.45)';
     const mw=W-200;
     const items=()=>{
       const head=block(d.head,40,mw,1.3,fontKey);
       const verse=fit(d.verse,40,mw,1.4,170,28,'gowun');
-      const ref=block('('+d.ref+')',24,mw,1.3,'gowun');
+      const ref=block(refText(d),24,mw,1.3,'gowun');
       const from=block(d.from?d.from+' 드림':'',36,mw,1.3,fontKey);
       const room=H-200-(head.h+verse.h+ref.h+from.h+44+40+12+(from.h?32:0));
-      const body=bodyFit(d.body,58,mw,1.55,Math.max(220,room),26);
+      const body=bodyFit(d.body,58,mw,1.55,Math.max(220,room),30);
       return [
         {b:head,color:sub,shadow:glow},
         {b:body,color:ink,shadow:glow,gap:44},
@@ -749,11 +806,11 @@ function render(ctx,tid){
     drawPhoto(0,0,W,560);
     cx.fillStyle='rgba(60,40,20,0.08)';cx.fillRect(0,560,W,3);
     const room=H-560-90;
-    const hd=block(d.head,42,mw,1.3,fontKey),vs=fit(d.verse,32,mw,1.45,room*0.2,22,'gowun'),rf=block('('+d.ref+')',22,mw,1.3,'gowun'),fr=block(d.from?d.from+' 드림':'',36,mw,1.3,fontKey);
+    const hd=block(d.head,42,mw,1.3,fontKey),vs=fit(d.verse,32,mw,1.45,room*0.2,22,'gowun'),rf=block(refText(d),22,mw,1.3,'gowun'),fr=block(d.from?d.from+' 드림':'',36,mw,1.3,fontKey);
     const bodyRoom=room-40-(hd.h+vs.h+rf.h+fr.h+32+30+10+(fr.h?30:0));
     const its=[
       {b:hd,color:soft},
-      {b:bodyFit(d.body,44,mw,1.55,Math.min(room*0.52,bodyRoom),22,null,null,bodyRoom),color:ink,gap:32},
+      {b:bodyFit(d.body,44,mw,1.55,Math.min(room*0.52,bodyRoom),24,null,null,bodyRoom),color:ink,gap:32},
       {b:vs,color:sub,gap:30},
       {b:rf,color:sub,gap:10},
       {b:fr,color:soft,gap:30}
@@ -765,11 +822,11 @@ function render(ctx,tid){
     cx.save();cx.beginPath();cx.moveTo(ax,ay+ah);cx.lineTo(ax,ay+r);cx.arc(ax+r,ay+r,r,Math.PI,0);cx.lineTo(ax+aw,ay+ah);cx.closePath();cx.clip();drawPhoto(ax,ay,aw,ah);cx.restore();
     cx.strokeStyle='rgba(120,90,60,0.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(ax-16,ay+ah+16);cx.lineTo(ax-16,ay+r);cx.arc(ax+r,ay+r,r+16,Math.PI,0);cx.lineTo(ax+aw+16,ay+ah+16);cx.stroke();
     const top=ay+ah+60;const room=H-top-70;
-    const hd=block(d.head,40,mw,1.3,fontKey),vs=fit(d.verse,30,mw,1.4,room*0.2,20,'gowun'),rf=block('('+d.ref+')',22,mw,1.3,'gowun'),fr=block(d.from?d.from+' 드림':'',34,mw,1.3,fontKey);
+    const hd=block(d.head,40,mw,1.3,fontKey),vs=fit(d.verse,30,mw,1.4,room*0.2,20,'gowun'),rf=block(refText(d),22,mw,1.3,'gowun'),fr=block(d.from?d.from+' 드림':'',34,mw,1.3,fontKey);
     const bodyRoom=room-(hd.h+vs.h+rf.h+fr.h+22+22+8+(fr.h?20:0));
     const its=[
       {b:hd,color:soft},
-      {b:bodyFit(d.body,40,mw,1.5,Math.min(room*0.5,bodyRoom),20,null,null,bodyRoom),color:ink,gap:22},
+      {b:bodyFit(d.body,40,mw,1.5,Math.min(room*0.5,bodyRoom),22,null,null,bodyRoom),color:ink,gap:22},
       {b:vs,color:sub,gap:22},
       {b:rf,color:sub,gap:8},
       {b:fr,color:soft,gap:20}
@@ -787,10 +844,10 @@ function render(ctx,tid){
     cx.save();cx.rotate(-6*Math.PI/180);cx.fillStyle='rgba(235,222,200,0.85)';cx.fillRect(-fw/2-40,-fh/2-10,170,46);cx.restore();
     cx.restore();
     const top=60+fh+60;const room=H-top-60;
-    const vs=fit(d.verse,28,mw,1.4,room*0.2,20,'gowun'),rf=block('('+d.ref+')'+(d.from?'  ·  '+d.from+' 드림':''),22,mw,1.3,'gowun');
+    const vs=fit(d.verse,28,mw,1.4,room*0.2,20,'gowun'),rf=block([refText(d),d.from?d.from+' 드림':''].filter(Boolean).join('  ·  '),22,mw,1.3,'gowun');
     const bodyRoom=room-(vs.h+rf.h+20+8);
     const its=[
-      {b:bodyFit(d.body,40,mw,1.5,Math.min(room*0.62,bodyRoom),20,null,null,bodyRoom),color:ink},
+      {b:bodyFit(d.body,40,mw,1.5,Math.min(room*0.62,bodyRoom),22,null,null,bodyRoom),color:ink},
       {b:vs,color:sub,gap:20},
       {b:rf,color:sub,gap:8}
     ];
@@ -798,17 +855,48 @@ function render(ctx,tid){
   }
 }
 const fontsLoaded={};
-async function ensureFonts(){const need=[fontKey,'gowun'].filter(k=>!fontsLoaded[k]);if(!need.length)return;try{await Promise.all(need.map(k=>document.fonts.load(FONTS[k].w+' 40px "'+FONTS[k].fam+'"','가나다라 기도').then(()=>{fontsLoaded[k]=true;})));}catch(e){}}
+async function ensureFonts(){const wt=k=>cardBold?'700':FONTS[k].w;const need=[fontKey,'gowun'].filter(k=>!fontsLoaded[k+wt(k)]);if(!need.length)return;try{await Promise.all(need.map(k=>document.fonts.load(wt(k)+' 40px "'+FONTS[k].fam+'"','가나다라 기도').then(()=>{fontsLoaded[k+wt(k)]=true;})));}catch(e){}}
+/* ---------- 여러 장 나누기 ---------- */
+function paginate(tid){
+  const base=baseCardData();pageData=null;pageLabel='';forcedSize=null;
+  const oc=off.getContext('2d');
+  const test=d=>{pageData=d;overflowFlag=false;renderCore(oc,tid);pageData=null;return {over:overflowFlag,size:lastBodySize};};
+  const r0=test(base);
+  if(!r0.over||base.verseOnly){pageSize=null;return [base];}
+  const lines=base.body.split('\n');const out=[];let i=0;
+  const mk=(first,last,arr)=>({head:first?base.head:'',body:arr.join('\n').replace(/^\s*\n|\s+$/g,''),from:last?base.from:'',verse:last?base.verse:'',ref:last?base.ref:''});
+  let closed=false;
+  while(i<lines.length){
+    while(i<lines.length&&!lines[i].trim()&&out.length)i++;
+    if(i>=lines.length)break;
+    const first=!out.length;let best=i+1,fitsLast=false;
+    for(let k=i+1;k<=lines.length;k++){const last=k===lines.length;if(test(mk(first,last,lines.slice(i,k))).over)break;best=k;if(last)fitsLast=true;}
+    if(fitsLast){out.push(mk(first,true,lines.slice(i)));closed=true;break;}
+    out.push(mk(first,false,lines.slice(i,best)));i=best;
+    if(out.length>=9){out.push(mk(false,true,lines.slice(i)));closed=true;break;}
+  }
+  if(!closed&&base.verse||!closed&&base.from){out.push(mk(false,true,[]));}
+  else if(!closed&&out.length){const l=out[out.length-1];l.from=base.from;}
+  pageSize=Math.min(...out.map(d=>test(d).size));
+  return out;
+}
+function renderPage(ctx,tid,idx){const n=pages.length;pageData=n>1?pages[idx]:null;forcedSize=n>1?pageSize:null;pageLabel=n>1?(idx+1)+' / '+n:'';render(ctx,tid);pageData=null;forcedSize=null;pageLabel='';}
+function renderPageTabs(){const box=$('pageTabs');box.textContent='';if(pages.length<2){box.classList.add('hide');return;}box.classList.remove('hide');
+  pages.forEach((_,i)=>box.appendChild(el('button',{class:'chip'+(i===curPage?' on':''),text:(i+1)+'장',onclick:()=>{curPage=i;drawMain();renderPageTabs();}})));
+  box.appendChild(el('span',{class:'muted small',style:'align-self:center',text:'기도문이 길어 '+pages.length+'장으로 나눴어요'}));}
 let drawing=false, drawAgain=false;
 async function drawAll(){
   if(drawing){drawAgain=true;return;}drawing=true;
   await ensureFonts();
-  render(main.getContext('2d'),tpl);
+  pages=paginate(tpl);if(curPage>=pages.length)curPage=0;
+  renderPage(main.getContext('2d'),tpl,curPage);renderPageTabs();
   const oc=off.getContext('2d');
   document.querySelectorAll('.tpl canvas').forEach(c=>{render(oc,c.dataset.t);const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(off,0,0,c.width,c.height);});
   drawing=false;if(drawAgain){drawAgain=false;drawAll();}
 }
-async function drawMain(){await ensureFonts();render(main.getContext('2d'),tpl);}
+async function drawMain(){await ensureFonts();pages=paginate(tpl);if(curPage>=pages.length)curPage=0;renderPage(main.getContext('2d'),tpl,curPage);}
+async function allPageBlobs(type,q){await ensureFonts();pages=paginate(tpl);const out=[];for(let i=0;i<pages.length;i++){const c=document.createElement('canvas');c.width=W;c.height=H;renderPage(c.getContext('2d'),tpl,i);out.push(await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),type,q)));}renderPage(main.getContext('2d'),tpl,curPage);return out;}
+function pageName(i,n){const f=fileName();return n>1?f.replace(/\.jpg$/,'_'+(i+1)+'.jpg'):f;}
 function cardBlob(){return new Promise((res,rej)=>{try{main.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.92);}catch(e){rej(e);}});}
 function fileName(){const p=selPrayer();return '기도카드_'+(p?p.who.replace(/[^\w가-힣]/g,''):'')+'_'+todayStr()+'.jpg';}
 async function saveFile(blob,name){
@@ -821,20 +909,24 @@ function pngPromise(){return (async()=>{await drawMain();return await new Promis
 async function copyCard(){if(!(navigator.clipboard&&window.ClipboardItem))throw new Error('no clipboard');await navigator.clipboard.write([new ClipboardItem({'image/png':pngPromise()})]);}
 const pasteKey=isMac?'⌘+V':'Ctrl+V';
 if(isDesktop){$('shareNote').textContent='PC에서는 버튼을 누르면 이미지가 복사돼요. 카톡 대화창을 누르고 '+pasteKey+'를 누르면 붙어요. 복사가 안 되는 브라우저에서는 이미지가 저장되니, 다운로드 폴더의 이미지를 카톡 대화창에 끌어다 놓으세요.';}
+async function copyAndAdvance(){await copyCard();const n=pages.length;
+  if(n>1){const done=curPage+1;if(curPage<n-1){curPage++;await drawMain();renderPageTabs();toast(done+'장을 복사했어요. 카톡에 '+pasteKey+' 한 뒤 버튼을 한 번 더 누르면 '+(done+1)+'장이 복사돼요.');}else{curPage=0;await drawMain();renderPageTabs();toast('마지막 '+done+'장까지 복사했어요. 카톡에 '+pasteKey+' 하세요.');}}
+  else toast('이미지를 복사했어요. 카톡 대화창을 누르고 '+pasteKey+' 하세요.');}
+async function saveAll(){const blobs=await allPageBlobs('image/jpeg',0.92);let ok=true;for(let i=0;i<blobs.length;i++){ok=(await saveFile(blobs[i],pageName(i,blobs.length)))&&ok;await new Promise(r=>setTimeout(r,350));}return {ok,n:blobs.length};}
 $('shareBtn').addEventListener('click',async()=>{
   if(isDesktop){
-    try{await copyCard();toast('이미지를 복사했어요. 카톡 대화창을 누르고 '+pasteKey+' 하세요.');return;}catch(e){}
-    try{await drawMain();const ok=await saveFile(await cardBlob(),fileName());toast(ok?'이미지를 저장했어요. 다운로드 폴더의 이미지를 카톡 대화창에 끌어다 놓으세요.':'이미지를 만들지 못했어요');}catch(e){toast('이미지를 만들지 못했어요');}
+    try{await copyAndAdvance();return;}catch(e){}
+    try{const r=await saveAll();toast(r.ok?'이미지 '+r.n+'장을 저장했어요. 다운로드 폴더의 이미지를 카톡 대화창에 끌어다 놓으세요.':'이미지를 만들지 못했어요');}catch(e){toast('이미지를 만들지 못했어요');}
     return;
   }
-  await drawMain();let blob;try{blob=await cardBlob();}catch(e){toast('이미지를 만들지 못했어요');return;}
-  const file=new File([blob],fileName(),{type:'image/jpeg'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
-  const ok=await saveFile(blob,fileName());
+  let blobs;try{blobs=await allPageBlobs('image/jpeg',0.92);}catch(e){toast('이미지를 만들지 못했어요');return;}
+  const files=blobs.map((b,i)=>new File([b],pageName(i,blobs.length),{type:'image/jpeg'}));
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  let ok=true;for(let i=0;i<blobs.length;i++){ok=(await saveFile(blobs[i],pageName(i,blobs.length)))&&ok;}
   toast(ok?'공유 창을 열 수 없어 이미지를 저장했어요. 카톡에서 사진으로 보내 주세요.':'이미지를 저장하지 못했어요. 이미지 복사를 눌러 보세요.');
 });
-$('saveImgBtn').addEventListener('click',async()=>{await drawMain();try{const ok=await saveFile(await cardBlob(),fileName());if(ok)toast('이미지를 저장했어요');}catch(e){toast('저장하지 못했어요');}});
-$('copyImgBtn').addEventListener('click',async()=>{try{await copyCard();toast('이미지를 복사했어요. 카톡 대화창에 붙여 넣으세요.');}catch(e){toast('이 기기에서는 복사가 안 돼요. 이미지 저장을 써 주세요.');}});
+$('saveImgBtn').addEventListener('click',async()=>{try{const r=await saveAll();if(r.ok)toast(r.n>1?'이미지 '+r.n+'장을 저장했어요':'이미지를 저장했어요');}catch(e){toast('저장하지 못했어요');}});
+$('copyImgBtn').addEventListener('click',async()=>{try{await copyAndAdvance();}catch(e){toast('이 기기에서는 복사가 안 돼요. 이미지 저장을 써 주세요.');}});
 
 /* ---------- 알림 탭 ---------- */
 function renderAlarm(){
