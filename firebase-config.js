@@ -7,3 +7,5 @@ export const firebaseConfig = {
   messagingSenderId: "1073898651032",
   appId: "1:1073898651032:web:ffcc17ae1ba6543a143fed"
 };
+// 푸시 알림용 공개 키 (파이어베이스 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서)
+export const vapidKey = "BObInxCopuRJVvM6AELUsonXPXNbH7V93TkAzTOd_reYbTTPGoPf8_52D_7MXOXtXwG9dQmQQKVagx5j7L-M9u8";

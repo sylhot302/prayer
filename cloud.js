@@ -1,11 +1,29 @@
-// 로그인과 저장(파이어베이스). 설정값이 없으면 이 기기에만 저장합니다.
-import { firebaseConfig } from './firebase-config.js';
+// 로그인·저장·푸시 알림(파이어베이스). 설정값이 없으면 이 기기에만 저장합니다.
+import { firebaseConfig, vapidKey } from './firebase-config.js';
 
 const V = '10.12.2';
 const EMAIL_KEY = 'prayer-email-for-signin';
+const DEVICE_KEY = 'prayer-device-id';
 
 export function cloudConfigured() {
   return !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+}
+
+function deviceId() {
+  let id = null;
+  try { id = localStorage.getItem(DEVICE_KEY); } catch (e) {}
+  if (!id) {
+    id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(DEVICE_KEY, id); } catch (e) {}
+  }
+  return id;
+}
+
+function deviceLabel() {
+  const ua = navigator.userAgent;
+  const os = /iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : /Mac/.test(ua) ? '맥' : /Windows/.test(ua) ? '윈도우' : '기기';
+  const br = /Edg\//.test(ua) ? '엣지' : /Chrome\//.test(ua) ? '크롬' : /Safari\//.test(ua) ? '사파리' : '브라우저';
+  return os + ' · ' + br;
 }
 
 export async function initCloud(onUser, onError) {
@@ -19,8 +37,15 @@ export async function initCloud(onUser, onError) {
   const auth = A.getAuth(app);
   auth.languageCode = 'ko';
   const db = F.getFirestore(app);
+  let M = null, messaging = null;
+  async function loadMessaging() {
+    if (messaging) return messaging;
+    M = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`);
+    if (!(await M.isSupported())) throw new Error('unsupported');
+    messaging = M.getMessaging(app);
+    return messaging;
+  }
 
-  // 메일로 받은 로그인 링크로 들어온 경우
   if (A.isSignInWithEmailLink(auth, window.location.href)) {
     let email = null;
     try { email = localStorage.getItem(EMAIL_KEY); } catch (e) {}
@@ -58,6 +83,25 @@ export async function initCloud(onUser, onError) {
       const s = await F.getDoc(F.doc(db, 'prayer_users', uid));
       return s.exists() ? s.data() : null;
     },
-    save(uid, data) { return F.setDoc(F.doc(db, 'prayer_users', uid), data); }
+    save(uid, data) { return F.setDoc(F.doc(db, 'prayer_users', uid), data); },
+
+    async pushSupported() {
+      if (!vapidKey) return false;
+      try { await loadMessaging(); return true; } catch (e) { return false; }
+    },
+    async enablePush(uid, swRegistration) {
+      const m = await loadMessaging();
+      const token = await M.getToken(m, { vapidKey, serviceWorkerRegistration: swRegistration });
+      if (!token) throw new Error('no-token');
+      await F.setDoc(F.doc(db, 'prayer_users', uid, 'devices', deviceId()), {
+        token, enabled: true, label: deviceLabel(), updatedAt: Date.now()
+      });
+      return token;
+    },
+    async disablePush(uid, removeDevice) {
+      const ref = F.doc(db, 'prayer_users', uid, 'devices', deviceId());
+      if (removeDevice) { await F.deleteDoc(ref); return; }
+      await F.setDoc(ref, { enabled: false, updatedAt: Date.now() }, { merge: true });
+    }
   };
 }

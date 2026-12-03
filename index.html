@@ -141,8 +141,6 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
 .timechips{display:flex;gap:8px;flex-wrap:wrap}
 .timechip{height:42px;padding:0 6px 0 16px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-family:var(--serif);font-weight:800;display:inline-flex;align-items:center;gap:2px}
 .timechip button{width:32px;height:32px;border:none;border-radius:50%;background:transparent;color:var(--accent);font-size:18px}
-.cal-card{border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
-.cal-card .t{font-family:var(--serif);font-weight:800}
 .note{font-size:12px;color:var(--muted);line-height:1.6}
 .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:700px){.themes{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -266,28 +264,15 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <button class="btn" id="addTimeBtn">시간 추가</button>
       </div>
     </div>
-    <div class="sec-head"><h2>폰 알림 등록</h2><span class="hand">페이지를 닫아도 울려요</span></div>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="cal-card">
-        <div class="t">아이폰 · 삼성 캘린더</div>
-        <div class="note">캘린더 파일을 받아 열면 날짜별·시간별 기도 일정이 한 번에 들어가요. 알림은 정각에 울리고, 마감일이 지난 기도제목은 자동으로 빠져요.</div>
-        <button class="btn primary" id="icsBtn">캘린더 파일 받기</button>
-      </div>
-      <div class="cal-card">
-        <div class="t">안드로이드 · 구글 캘린더</div>
-        <div class="note">시간마다 버튼을 하나씩 눌러 저장해 주세요. 저장 화면에서 알림을 ‘이벤트 시간’으로 바꾸면 정각에 울려요.</div>
-        <div id="gcalLinks" style="display:flex;flex-direction:column;gap:8px"></div>
-      </div>
-      <p class="note">기도제목을 추가하거나 바꾸면 캘린더에 한 번 더 등록해 주세요. 캘린더는 등록한 때의 목록을 기억해요.</p>
-    </div>
-    <div class="sec-head"><h2>이 창의 팝업</h2></div>
+    <div class="sec-head"><h2>알림</h2><span class="hand">앱을 닫아도 기도 시간에 알려요</span></div>
     <div class="panel" style="display:flex;flex-direction:column;gap:10px">
-      <div class="note">이 페이지가 열려 있으면 기도 시간에 팝업이 뜨고 알림음이 울려요.</div>
+      <div class="serif" style="font-weight:800" id="pushTitle">이 기기 알림</div>
+      <div class="note" id="pushState"></div>
       <div class="row">
-        <button class="btn" id="notifBtn">브라우저 알림 켜기</button>
+        <button class="btn primary" id="pushToggle">알림 받기</button>
         <button class="btn" id="testPopBtn">팝업 미리 보기</button>
       </div>
-      <div class="note" id="notifState"></div>
+      <div class="note">로그인한 모든 기기(컴퓨터·폰)에 같은 기도 시간 알림이 가요. 기기마다 따로 끌 수 있어요.</div>
     </div>
     <div class="sec-head"><h2>앱 테마</h2><span class="hand">카드처럼, 마음에 드는 빛으로</span></div>
     <div class="themes" id="themeList"></div>
@@ -317,6 +302,16 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
     </div>
   </div>
 </div>
+<div class="modal-bg hide" id="askPush" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal">
+    <div class="modal-head" id="askHead"><div class="t1">마음에 새긴 기도</div><div class="t2" id="askTitle">기도 시간에 알려 드릴까요?</div></div>
+    <div style="padding:18px 24px 6px;font-size:15px;line-height:1.7">앱을 닫아 두어도 정해 둔 기도 시간마다 이 기기로 알림이 와요. 다음 화면에서 <b>허용</b>을 눌러 주세요.</div>
+    <div class="modal-acts">
+      <button class="btn primary" style="flex:1.4" id="askYes">알림 받기</button>
+      <button class="btn" style="flex:1" id="askLater">나중에</button>
+    </div>
+  </div>
+</div>
 <div class="toast hide" id="toast"></div>
 
 <script type="module">
@@ -335,7 +330,7 @@ function normalize(s){const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),
 function save(){state.updatedAt=Date.now();saveLocal();clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,800);}
 async function pushCloud(){if(!cloud||!user)return;if(cloudBusy){cloudPending=true;return;}cloudBusy=true;try{await cloud.save(user.uid,JSON.parse(JSON.stringify(state)));setSync('저장됨');}catch(e){setSync('저장 실패 · 인터넷을 확인해 주세요');}cloudBusy=false;if(cloudPending){cloudPending=false;pushCloud();}}
 let syncText='';function setSync(t){syncText=t;const e=document.getElementById('syncState');if(e)e.textContent=t;}
-const isApp=/[?&]app=1/.test(location.search)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isApp=/[?&](app|pray)=1/.test(location.search)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 let launchPending=isApp;
 function launchPopup(){
   if(!launchPending)return;launchPending=false;
@@ -355,6 +350,7 @@ async function onUser(u){
     saveLocal();await pushCloud();renderAll();
   }catch(e){setSync('계정 정보를 불러오지 못했어요');}
   launchPopup();
+  afterLoginPush();
 }
 function authMsg(e){const c=e&&e.code||'';
   if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
@@ -364,7 +360,7 @@ function authMsg(e){const c=e&&e.code||'';
   if(c==='auth/network-request-failed')return '인터넷 연결을 확인해 주세요.';
   return '로그인하지 못했어요. 잠시 뒤 다시 해 주세요.';}
 const inApp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
-function renderAccount(){
+function renderAccount(){try{renderPush();}catch(e){}
   const box=document.getElementById('acctBox');if(!box)return;box.textContent='';
   const banner=document.getElementById('loginBanner');
   if(!cloudConfigured()){const msg=cloudState==='loading'?'로그인 기능을 불러오는 중이에요…':cloudState==='fail'?'로그인 기능을 불러오지 못했어요. 인터넷을 확인해 주세요. 기도제목은 이 기기에 저장돼요.':'로그인 기능이 아직 켜지지 않았어요. 기도제목은 이 기기에만 저장돼요.';box.appendChild(el('div',{class:'note',text:msg}));if(banner)banner.classList.add('hide');return;}
@@ -374,7 +370,7 @@ function renderAccount(){
     if(user.email&&user.displayName)box.appendChild(el('div',{class:'note',text:user.email}));
     box.appendChild(el('div',{class:'note',id:'syncState',text:syncText||'저장됨'}));
     box.appendChild(el('div',{class:'note',text:'기도제목은 본인만 볼 수 있어요. 다른 폰에서도 같은 방법으로 로그인하면 그대로 이어져요.'}));
-    box.appendChild(el('button',{class:'btn',text:'로그아웃',onclick:async()=>{if(!confirm('로그아웃할까요? 이 기기에 남은 기도제목은 지워지고, 계정에는 그대로 남아 있어요.'))return;try{await cloud.logout();}catch(e){}const th=state.theme;state=normalize({theme:th});saveLocal();renderAll();toast('로그아웃했어요');}}));
+    box.appendChild(el('button',{class:'btn',text:'로그아웃',onclick:async()=>{if(!confirm('로그아웃할까요? 이 기기에 남은 기도제목은 지워지고, 계정에는 그대로 남아 있어요.'))return;try{if(cloud.disablePush)await cloud.disablePush(user.uid,true);}catch(e){}pushReady=false;try{await cloud.logout();}catch(e){}const th=state.theme;state=normalize({theme:th});saveLocal();renderAll();toast('로그아웃했어요');}}));
     return;
   }
   if(banner)banner.classList.remove('hide');
@@ -714,50 +710,75 @@ function renderAlarm(){
   sortTimes();const tc=$('timeChips');tc.textContent='';
   state.times.forEach(t=>tc.appendChild(el('span',{class:'timechip'},[t,el('button',{'aria-label':t+' 지우기',text:'×',onclick:()=>{if(state.times.length<=1){toast('기도 시간은 하나 이상 있어야 해요');return;}state.times=state.times.filter(x=>x!==t);save();renderAlarm();}})])));
   $('senderName').value=state.sender||'';renderThemes();renderAppFonts();
-  const gl=$('gcalLinks');gl.textContent='';const act=active();
-  if(!act.length)gl.appendChild(el('div',{class:'note',text:'진행 중인 기도제목이 없어요.'}));
-  else state.times.forEach(t=>gl.appendChild(el('a',{class:'btn',href:gcalUrl(t),target:'_blank',rel:'noopener',style:'text-decoration:none',text:t+' 기도 — 구글 캘린더에 추가'})));
-  $('icsBtn').disabled=!act.length;
-  const np=('Notification' in window)?Notification.permission:'unsupported';
-  $('notifState').textContent=np==='granted'?'브라우저 알림이 켜져 있어요.':np==='denied'?'브라우저 알림이 막혀 있어요. 이 창 안의 팝업으로 알려 드려요.':np==='unsupported'?'이 브라우저는 알림을 지원하지 않아요. 이 창 안의 팝업으로 알려 드려요.':'';
+  renderPush();
 }
 $('addTimeBtn').addEventListener('click',()=>{const v=$('newTime').value;if(!/^\d{2}:\d{2}$/.test(v))return;if(state.times.includes(v)){toast('이미 있는 시간이에요');return;}state.times.push(v);sortTimes();save();renderAlarm();renderToday();});
 $('senderName').addEventListener('change',()=>{state.sender=$('senderName').value.trim();save();});
-function dday2(due,date){const n=Math.round((parseYmd(due)-parseYmd(date))/86400000);return n===0?'오늘 마감':'D-'+n;}
-function listText(date){return active(date).map((p,i)=>(i+1)+'. '+p.who+' — '+p.topic+' ('+dday2(p.due,date)+')'+(p.verse?'\n   “'+p.verse.text+'” '+p.verse.ref:'')).join('\n');}
-function maxDue(){return active().reduce((m,p)=>p.due>m?p.due:m,todayStr());}
-function gcalUrl(t){const d=todayStr().replace(/-/g,'');const [h,m]=t.split(':').map(Number);const e=new Date(2000,0,1,h,m+10);
-  const q=new URLSearchParams({action:'TEMPLATE',text:'기도 시간 · '+active().length+'개',dates:d+'T'+pad(h)+pad(m)+'00/'+d+'T'+pad(e.getHours())+pad(e.getMinutes())+'00',details:listText(todayStr())+'\n\n마음에 새긴 기도',recur:'RRULE:FREQ=DAILY;UNTIL='+maxDue().replace(/-/g,'')+'T235959',ctz:'Asia/Seoul'});
-  return 'https://calendar.google.com/calendar/render?'+q.toString();}
-function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
-const enc=new TextEncoder();
-function fold(line){const out=[];let cur='',bytes=0;for(const ch of line){const b=enc.encode(ch).length;if(bytes+b>73){out.push(cur);cur=' '+ch;bytes=1+b;}else{cur+=ch;bytes+=b;}}out.push(cur);return out.join('\r\n');}
-function buildIcs(){
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//maeum-prayer//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:기도 알림'];
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const d=parseYmd(todayStr());const end=parseYmd(maxDue());let count=0;const nowHm=hm(new Date());
-  while(d<=end&&count<1200){const ds=ymd(d);const list=active(ds);
-    if(list.length)state.times.forEach(t=>{if(ds===todayStr()&&t<=nowHm)return;const [h,m]=t.split(':').map(Number);const e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m+10);
-      const st=ds.replace(/-/g,'')+'T'+pad(h)+pad(m)+'00',en=ymd(e).replace(/-/g,'')+'T'+pad(e.getHours())+pad(e.getMinutes())+'00';const sum='기도 시간 · '+list.length+'개';
-      lines.push('BEGIN:VEVENT','UID:prayer-'+st+'@maeum-prayer','DTSTAMP:'+stamp,'DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(listText(ds)),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+icsEsc(sum+' — '+list.map(p=>p.who).join(', ')),'END:VALARM','END:VEVENT');count++;});
-    d.setDate(d.getDate()+1);}
-  lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n');
+/* ---------- 푸시 알림 ---------- */
+const PUSH_OFF_KEY='prayer-push-off';
+function pushOffLocal(){try{return localStorage.getItem(PUSH_OFF_KEY)==='1';}catch(e){return false;}}
+function setPushOffLocal(v){try{v?localStorage.setItem(PUSH_OFF_KEY,'1'):localStorage.removeItem(PUSH_OFF_KEY);}catch(e){}}
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let pushReady=false,pushSupported=null;
+function pushStatus(){
+  if(!('Notification' in window)||!('serviceWorker' in navigator))return isIOS&&!standalone?'ios-tab':'unsupported';
+  if(!user)return 'login';
+  if(pushSupported===false)return 'unsupported';
+  if(Notification.permission==='denied')return 'denied';
+  if(Notification.permission==='granted'&&!pushOffLocal()&&pushReady)return 'on';
+  if(Notification.permission==='granted'&&!pushOffLocal())return 'pending';
+  return 'off';
 }
-$('icsBtn').addEventListener('click',async()=>{
-  const blob=new Blob([buildIcs()],{type:'text/calendar'});const name='기도알림_'+todayStr()+'.ics';
-  try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
-  try{const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.appendChild(a);a.click();a.remove();toast('캘린더 파일을 받았어요.');}catch(e){toast('파일을 받지 못했어요.');}
-});
-$('notifBtn').addEventListener('click',async()=>{
-  if(!('Notification' in window)){toast('이 브라우저는 알림을 지원하지 않아요');return;}
-  try{const r=await Notification.requestPermission();toast(r==='granted'?'브라우저 알림을 켰어요':'알림이 허용되지 않았어요. 창 안 팝업으로 알려 드려요.');}catch(e){toast('이 화면에서는 브라우저 알림을 켤 수 없어요. 창 안 팝업으로 알려 드려요.');}
-  renderAlarm();
-});
+function renderPush(){
+  const st=pushStatus();const t=$('pushToggle'),n=$('pushState');if(!t||!n)return;
+  const msg={
+    'ios-tab':'아이폰은 사파리에서 “홈 화면에 추가”한 앱으로 열어야 알림을 받을 수 있어요.',
+    'unsupported':'이 브라우저에서는 알림을 받을 수 없어요. 크롬이나 엣지, 사파리 최신 버전을 써 주세요.',
+    'login':'로그인하면 이 기기로 기도 알림을 받을 수 있어요.',
+    'denied':'알림이 막혀 있어요. 브라우저(또는 폰) 설정에서 이 사이트 알림을 “허용”으로 바꾼 뒤 다시 눌러 주세요.',
+    'on':'켜짐 · 정해 둔 기도 시간마다 이 기기로 알림이 와요.',
+    'pending':'알림을 연결하는 중이에요…',
+    'off':'꺼짐 · 이 기기로는 알림이 오지 않아요.'}[st];
+  n.textContent=msg;
+  t.classList.toggle('hide',st==='ios-tab'||st==='unsupported');
+  t.textContent=st==='on'?'이 기기 알림 끄기':st==='login'?'로그인하러 가기':'알림 받기';
+  t.classList.toggle('primary',st!=='on');
+}
+async function turnOnPush(){
+  if(!user){go('alarm');return;}
+  if(!cloud||!cloud.enablePush){toast('알림 기능을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');return;}
+  let perm=Notification.permission;
+  if(perm==='default'){try{perm=await Notification.requestPermission();}catch(e){}}
+  if(perm!=='granted'){renderPush();toast(perm==='denied'?'알림이 허용되지 않았어요.':'알림 허용이 필요해요.');return;}
+  setPushOffLocal(false);renderPush();
+  try{const reg=await navigator.serviceWorker.ready;await cloud.enablePush(user.uid,reg);pushReady=true;toast('이 기기로 기도 알림을 받아요');}
+  catch(e){pushReady=false;toast('알림을 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.');}
+  renderPush();
+}
+async function turnOffPush(){
+  setPushOffLocal(true);pushReady=false;
+  try{if(cloud&&cloud.disablePush&&user)await cloud.disablePush(user.uid);}catch(e){}
+  renderPush();toast('이 기기 알림을 껐어요');
+}
+$('pushToggle').addEventListener('click',()=>{const st=pushStatus();if(st==='on')turnOffPush();else if(st==='login')go('alarm');else turnOnPush();});
+async function afterLoginPush(){
+  if(!cloud||!cloud.enablePush)return;
+  try{pushSupported=await cloud.pushSupported();}catch(e){pushSupported=false;}
+  if(!pushSupported){renderPush();return;}
+  if(pushOffLocal()){renderPush();return;}
+  if(Notification.permission==='granted'){try{const reg=await navigator.serviceWorker.ready;await cloud.enablePush(user.uid,reg);pushReady=true;}catch(e){pushReady=false;}renderPush();return;}
+  if(Notification.permission==='default')$('askPush').classList.remove('hide');
+  renderPush();
+}
+$('askYes').addEventListener('click',async()=>{$('askPush').classList.add('hide');await turnOnPush();});
+$('askLater').addEventListener('click',()=>{$('askPush').classList.add('hide');toast('설정 탭에서 언제든 켤 수 있어요');});
 $('testPopBtn').addEventListener('click',()=>{if(!active().length){toast('진행 중인 기도제목이 있어야 미리 볼 수 있어요');return;}openPopup(nextSlot().t,false,true);});
 
 /* ---------- 팝업 ---------- */
 let popSlot=null,popPreview=false,snoozeUntil=0,snoozeSlot=null;
 function nearestPastSlot(){const now=hm(new Date());let last=null;sortTimes();state.times.forEach(t=>{if(t<=now)last=t;});return last;}
+function setAskPhoto(){const h=$('askHead');if(h)h.style.backgroundImage='url("'+PHOTOS[curTheme().pop]+'")';}
 function openPopup(slot,missed,preview,manual){
   const list=active();if(!list.length)return;
   popSlot=slot;popPreview=!!preview;
@@ -775,7 +796,7 @@ $('popup').addEventListener('click',e=>{if(e.target===$('popup'))closePopup();})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('popup').classList.contains('hide'))closePopup();});
 function pruneOld(){const k=new Date();k.setDate(k.getDate()-14);const ks=ymd(k);['shown','slotDone'].forEach(n=>Object.keys(state[n]).forEach(key=>{if(key.slice(0,10)<ks)delete state[n][key];}));}
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A();[0,0.4].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=i?784:587;g.gain.setValueAtTime(0.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(0.18,ac.currentTime+t+0.04);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t+0.9);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+0.95);});}catch(e){}}
-function sysNotify(slot){try{if('Notification' in window&&Notification.permission==='granted'){const list=active();const title=slot+' 기도할 시간이에요 · '+list.length+'개';const opts={body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot,icon:'icons/icon-192.png',badge:'icons/icon-192.png'};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{try{new Notification(title,opts);}catch(e){}});return;}new Notification(slot+' 기도할 시간이에요 · '+list.length+'개',{body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot});}}catch(e){}}
+function sysNotify(slot){if(pushReady)return;try{if('Notification' in window&&Notification.permission==='granted'){const list=active();const title=slot+' 기도할 시간이에요 · '+list.length+'개';const opts={body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot,icon:'icons/icon-192.png',badge:'icons/icon-192.png'};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{try{new Notification(title,opts);}catch(e){}});return;}new Notification(slot+' 기도할 시간이에요 · '+list.length+'개',{body:list.map(p=>p.who+' — '+p.topic).join('\n'),tag:'prayer-'+todayStr()+'-'+slot});}}catch(e){}}
 let titleT=null;const baseTitle=document.title;
 function flashTitle(){clearInterval(titleT);let on=false;titleT=setInterval(()=>{document.title=on?baseTitle:'[기도] 기도할 시간이에요';on=!on;if(document.hasFocus()&&$('popup').classList.contains('hide')){clearInterval(titleT);document.title=baseTitle;}},1000);}
 function tick(){
@@ -798,6 +819,7 @@ applyTheme();applyAppFont();sortTimes();renderToday();renderSuggest();
 loadPhoto(0);
 setInterval(tick,15000);setTimeout(tick,1500);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+setAskPhoto();
 renderAccount();
 import('./cloud.js').then(m=>{if(!m.cloudConfigured()){cloudState='off';renderAccount();setTimeout(launchPopup,600);return;}cloudState='on';renderAccount();return m.initCloud(onUser,e=>{const mm=authMsg(e);if(mm)toast(mm);}).then(c=>{cloud=c;renderAccount();});}).catch(()=>{cloudState='fail';cloud=null;renderAccount();setTimeout(launchPopup,600);});
 })();
