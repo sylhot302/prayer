@@ -100,13 +100,19 @@ export async function initCloud(onUser, onError) {
     async adminStats(today) {
       const dev = F.collection(db, 'prayer_stats_devices'), us = F.collection(db, 'prayer_stats_users');
       const week = F.Timestamp.fromMillis(Date.now() - 7 * 864e5);
-      const c = q => F.getCountFromServer(q).then(s => s.data().count);
-      const s = q => F.getAggregateFromServer(q, { s: F.sum('prayers') }).then(r => r.data().s || 0);
-      const [devices, todayN, weekN, pushN, accounts, pu, pd] = await Promise.all([
-        c(dev), c(F.query(dev, F.where('lastDay', '==', today))), c(F.query(dev, F.where('last', '>=', week))),
-        c(F.query(dev, F.where('push', '==', true))), c(us), s(us), s(F.query(dev, F.where('loggedIn', '==', false)))
-      ]);
-      return { devices, todayN, weekN, pushN, accounts, prayers: pu + pd };
+      const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('시간 초과')), ms))]);
+      const c = q => lim(F.getCountFromServer(q).then(s => s.data().count), 15000);
+      const s = q => lim(F.getAggregateFromServer(q, { s: F.sum('prayers') }).then(r => r.data().s || 0), 15000);
+      const jobs = {
+        devices: c(dev), todayN: c(F.query(dev, F.where('lastDay', '==', today))),
+        weekN: c(F.query(dev, F.where('last', '>=', week))), pushN: c(F.query(dev, F.where('push', '==', true))),
+        accounts: c(us), pu: s(us), pd: s(F.query(dev, F.where('loggedIn', '==', false)))
+      };
+      const out = {}, errs = [];
+      await Promise.all(Object.entries(jobs).map(([k, p]) => p.then(v => { out[k] = v; }, e => { out[k] = null; errs.push(k + ': ' + ((e && (e.code || e.message)) || e)); })));
+      out.prayers = (out.pu == null && out.pd == null) ? null : (out.pu || 0) + (out.pd || 0);
+      out.errors = errs;
+      return out;
     },
 
     async pushSupported() {

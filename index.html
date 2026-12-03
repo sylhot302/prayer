@@ -466,12 +466,12 @@ var ADMIN_EMAIL='rachelsykang@gmail.com';
 function isAdmin(){return !!(user&&user.email===ADMIN_EMAIL);}
 var pingT=null,lastPing=0;
 function statPing(){clearTimeout(pingT);pingT=setTimeout(async()=>{if(!cloud||!cloud.ping)return;const now=Date.now();if(now-lastPing<60000){statPing();return;}lastPing=now;try{await cloud.ping({today:todayStr(),uid:user?user.uid:null,push:pushReady,prayers:state.prayers.length});}catch(e){}},2500);}
-async function renderStats(){const w=$('statsWrap');if(!w)return;if(!isAdmin()||!cloud||!cloud.adminStats){w.classList.add('hide');return;}w.classList.remove('hide');
+async function renderStats(){const w=$('statsWrap');if(!w)return;if(!isAdmin()||!cloud||!cloud.adminStats){w.classList.add('hide');return;}w.classList.remove('hide');if(renderStats.busy)return;renderStats.busy=true;setTimeout(()=>{renderStats.busy=false;},20000);
   $('statsNote').textContent='불러오는 중…';
   try{const r=await cloud.adminStats(todayStr());const g=$('statsGrid');g.textContent='';
-    [['지금까지 쓴 기기',r.devices],['로그인한 계정',r.accounts],['오늘 연 기기',r.todayN],['최근 7일 연 기기',r.weekN],['알림 켠 기기',r.pushN],['등록된 기도제목',r.prayers]].forEach(([t,n])=>g.appendChild(el('div',{class:'stat'},[el('b',{text:String(n)}),el('span',{text:t})])));
-    $('statsNote').textContent=todayStr()+' '+new Date().toTimeString().slice(0,5)+' 기준';
-  }catch(e){$('statsNote').textContent='불러오지 못했어요 (보안 규칙 적용 전이면 이렇게 나와요)';}}
+    [['지금까지 쓴 기기',r.devices],['로그인한 계정',r.accounts],['오늘 연 기기',r.todayN],['최근 7일 연 기기',r.weekN],['알림 켠 기기',r.pushN],['등록된 기도제목',r.prayers]].forEach(([t,n])=>g.appendChild(el('div',{class:'stat'},[el('b',{text:n==null?'–':String(n)}),el('span',{text:t})])));
+    renderStats.busy=false;$('statsNote').textContent=todayStr()+' '+new Date().toTimeString().slice(0,5)+' 기준'+(r.errors&&r.errors.length?' · 오류: '+r.errors.join(' / '):'');
+  }catch(e){renderStats.busy=false;$('statsNote').textContent='불러오지 못했어요: '+((e&&(e.code||e.message))||e);}}
 async function onUser(u){
   user=u||null;renderAccount();statPing();
   if(!user){setTimeout(launchPopup,300);return;}

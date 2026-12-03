@@ -26,7 +26,7 @@ messaging.onBackgroundMessage(payload => {
   });
 });
 
-const CACHE = 'maeum-prayer-v8';
+const CACHE = 'maeum-prayer-v9';
 const SHELL = ['./', './index.html', './library.js', './cloud.js', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
