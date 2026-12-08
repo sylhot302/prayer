@@ -15,7 +15,7 @@ self.addEventListener('push', e => {
   }));
 });
 
-const CACHE = 'maeum-prayer-v13';
+const CACHE = 'maeum-prayer-v14';
 const SHELL = ['./', './index.html', './library.js', './cloud.js', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
