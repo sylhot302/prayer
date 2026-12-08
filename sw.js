@@ -1,21 +1,10 @@
 // 앱 설치·푸시 알림용 서비스 워커
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-
-firebase.initializeApp({
-  apiKey: "AIzaSyAZh38jxu9VyDXHKZ3X3ORDP9uhyJByH7s",
-  authDomain: "gen-lang-client-0258864133.firebaseapp.com",
-  projectId: "gen-lang-client-0258864133",
-  storageBucket: "gen-lang-client-0258864133.firebasestorage.app",
-  messagingSenderId: "1073898651032",
-  appId: "1:1073898651032:web:ffcc17ae1ba6543a143fed"
-});
-const messaging = firebase.messaging();
-
-// 앱이 닫혀 있거나 뒤에 있을 때 오는 기도 알림
-messaging.onBackgroundMessage(payload => {
-  const d = (payload && payload.data) || {};
-  return self.registration.showNotification(d.title || '기도할 시간이에요', {
+// 푸시가 오면 앱이 열려 있든 닫혀 있든 항상 알림을 띄웁니다.
+// (알림 없이 받기만 하면 아이폰·안드로이드가 알림 권한을 끊을 수 있어서)
+self.addEventListener('push', e => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j || {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || '기도할 시간이에요', {
     body: d.body || '',
     tag: d.tag || 'prayer',
     renotify: true,
@@ -23,10 +12,10 @@ messaging.onBackgroundMessage(payload => {
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
     data: { url: d.url || './?app=1&pray=1' }
-  });
+  }));
 });
 
-const CACHE = 'maeum-prayer-v11';
+const CACHE = 'maeum-prayer-v12';
 const SHELL = ['./', './index.html', './library.js', './cloud.js', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));

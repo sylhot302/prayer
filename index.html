@@ -304,6 +304,9 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
         <div class="field">어떤 기도제목으로 만들까요?<div style="display:flex;gap:8px"><select id="cPrayer" style="flex:1;min-width:0"></select><button class="btn" id="cEditBtn" style="flex:none;padding:0 16px">고치기</button></div></div>
         <div class="field">카드에 넣을 내용<div class="row" id="cModes" style="gap:8px;flex-wrap:wrap">
           <button class="chip" data-m="both">기도문 + 말씀</button><button class="chip" data-m="prayer">기도문만</button><button class="chip" data-m="verse">말씀만</button></div></div>
+        <div class="field" id="cVerseBox">카드에 넣을 말씀 <span class="muted small">개역개정</span>
+          <div class="e-verse"><div id="cVerse" style="flex:1;font-family:var(--serif);font-size:14px;line-height:1.6"></div><button class="btn" id="cVerseBtn" style="height:36px;padding:0 14px;font-size:13px;flex:none">바꾸기</button></div>
+          <div id="cVerseList" class="hide" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto"></div></div>
         <label class="field">카드 위 한 줄<input id="cHead" maxlength="40"></label>
         <label class="field">기도문 <span class="muted small">엔터로 줄을 바꾸면 카드에도 그대로 나와요</span><textarea id="cBody" maxlength="2000" style="min-height:200px"></textarea></label>
         <div class="field">기도문 글자 크기
@@ -335,13 +338,10 @@ h2{font-family:var(--serif);font-size:19px;font-weight:800;margin:0}
             <button class="swatch" data-c="#EFE7EE" style="background:#EFE7EE" aria-label="라일락"></button>
           </div>
         </div>
-        <button class="btn kakao block" id="shareBtn">카카오톡으로 이미지 보내기</button>
-        <div class="row2">
-          <button class="btn" id="saveImgBtn">이미지 저장</button>
-          <button class="btn" id="copyImgBtn">이미지 복사</button>
-        </div>
+        <button class="btn kakao block" id="shareBtn">카카오톡으로 보내기</button>
         <button class="btn block" id="linkBtn" style="border:1.5px solid var(--accent);color:var(--accent);font-weight:700">🔗 링크로 보내기</button>
-        <p class="note" id="shareNote">폰에서는 공유 창이 열리면 카카오톡을 고르세요. 공유 창이 안 열리면 이미지가 저장되니, 카톡에서 사진으로 보내면 됩니다.</p>
+        <button id="saveImgBtn" style="background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:6px;cursor:pointer;align-self:center">이미지로 저장</button>
+        <p class="note" id="shareNote">공유 창이 열리면 카카오톡을 고르세요.</p>
       </div>
     </div>
   </section>
@@ -744,7 +744,12 @@ $('cBody').addEventListener('change',()=>{const p=selPrayer();if(p){p.prayer=$('
 $('cScale').addEventListener('input',()=>{bodyScale=Number($('cScale').value)||0;const p=selPrayer();if(p){p.cardScale=bodyScale;save();}drawAll();});
 $('cScaleReset').addEventListener('click',()=>{bodyScale=0;$('cScale').value='0';const p=selPrayer();if(p){p.cardScale=0;save();}drawAll();});
 $('cHead').addEventListener('change',()=>{const p=selPrayer();if(p){p.cardHead=$('cHead').value.trim();save();}});
-function syncCardOpts(){document.querySelectorAll('#cModes .chip').forEach(b=>b.classList.toggle('on',b.dataset.m===cardMode));$('cBold').classList.toggle('on',cardBold);}
+function cVerseView(){const p=selPrayer(),box=$('cVerse');box.textContent='';const v=p&&p.verse;if(v){box.appendChild(document.createTextNode('“'+v.text+'”'));box.appendChild(el('small',{style:'display:block;color:var(--muted);font-size:12px',text:v.ref}));}else box.appendChild(el('span',{class:'muted',text:p?'아직 고른 말씀이 없어요':'기도제목을 먼저 저장해 주세요'}));$('cVerseBox').classList.toggle('hide',cardMode==='prayer');}
+function syncCardOpts(){document.querySelectorAll('#cModes .chip').forEach(b=>b.classList.toggle('on',b.dataset.m===cardMode));$('cBold').classList.toggle('on',cardBold);$('cVerseList').classList.add('hide');cVerseView();}
+$('cVerseBtn').addEventListener('click',()=>{const list=$('cVerseList');if(!list.classList.contains('hide')){list.classList.add('hide');return;}const p=selPrayer();if(!p){toast('먼저 기도제목을 저장해 주세요');return;}
+  list.textContent='';const vs=fallbackVerses(p.topic||'');if(p.verse&&!vs.some(v=>v.ref===p.verse.ref))vs.unshift(p.verse);
+  vs.forEach(v=>list.appendChild(el('button',{class:'verse-opt'+(p.verse&&p.verse.ref===v.ref?' on':''),onclick:()=>{p.verse={ref:v.ref,text:v.text};save();list.classList.add('hide');cVerseView();curPage=0;drawAll();toast('말씀을 바꿨어요');}},[el('span',{class:'dot'}),el('span',{},[el('div',{style:'font-family:var(--serif);line-height:1.6;font-size:14px',text:v.text}),el('div',{class:'muted small',text:v.ref})])])));
+  list.classList.remove('hide');});
 $('cModes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=selPrayer();const old=cardMode;cardMode=b.dataset.m;
   if(p){p.cardMode=cardMode;const h=$('cHead').value.trim();if(p.cardHead==null||p.cardHead===defaultHead(p,old)||h===defaultHead(p,old)){delete p.cardHead;$('cHead').value=defaultHead(p);}save();}
   else $('cHead').value=defaultHead(null);
@@ -965,7 +970,7 @@ const isMac=/Macintosh/.test(UA);
 function pngPromise(){return (async()=>{await drawMain();return await new Promise((res,rej)=>main.toBlob(x=>x?res(x):rej(new Error('blob')),'image/png'));})();}
 async function copyCard(){if(!(navigator.clipboard&&window.ClipboardItem))throw new Error('no clipboard');await navigator.clipboard.write([new ClipboardItem({'image/png':pngPromise()})]);}
 const pasteKey=isMac?'⌘+V':'Ctrl+V';
-if(isDesktop){$('shareNote').textContent='PC에서는 버튼을 누르면 이미지가 복사돼요. 카톡 대화창을 누르고 '+pasteKey+'를 누르면 붙어요. 복사가 안 되는 브라우저에서는 이미지가 저장되니, 다운로드 폴더의 이미지를 카톡 대화창에 끌어다 놓으세요.';}
+if(isDesktop){$('shareBtn').textContent='카드 이미지 복사';$('linkBtn').textContent='🔗 링크 복사';$('shareNote').textContent='복사한 뒤 카톡 대화창을 누르고 '+pasteKey+' 하면 붙어요.';}
 async function copyAndAdvance(){await copyCard();const n=pages.length;
   if(n>1){const done=curPage+1;if(curPage<n-1){curPage++;await drawMain();renderPageTabs();toast(done+'장을 복사했어요. 카톡에 '+pasteKey+' 한 뒤 버튼을 한 번 더 누르면 '+(done+1)+'장이 복사돼요.');}else{curPage=0;await drawMain();renderPageTabs();toast('마지막 '+done+'장까지 복사했어요. 카톡에 '+pasteKey+' 하세요.');}}
   else toast('이미지를 복사했어요. 카톡 대화창을 누르고 '+pasteKey+' 하세요.');}
@@ -983,7 +988,6 @@ $('shareBtn').addEventListener('click',async()=>{
   toast(ok?'공유 창을 열 수 없어 이미지를 저장했어요. 카톡에서 사진으로 보내 주세요.':'이미지를 저장하지 못했어요. 이미지 복사를 눌러 보세요.');
 });
 $('saveImgBtn').addEventListener('click',async()=>{try{const r=await saveAll();if(r.ok)toast(r.n>1?'이미지 '+r.n+'장을 저장했어요':'이미지를 저장했어요');}catch(e){toast('저장하지 못했어요');}});
-$('copyImgBtn').addEventListener('click',async()=>{try{await copyAndAdvance();}catch(e){toast('이 기기에서는 복사가 안 돼요. 이미지 저장을 써 주세요.');}});
 
 /* ---------- 기도 카드 링크 ---------- */
 const CARD_BASE=location.origin+location.pathname.replace(/[^/]*$/,'')+'c.html?id=';
@@ -991,10 +995,11 @@ function rid(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array
 function linkModal(mode,url){
   const box=$('linkBox');box.classList.remove('hide');
   if(mode==='warn'){$('linkIcon').textContent='!';$('linkTitle').innerHTML='잠깐! 기도에는 개인 정보가<br>포함되어 있을 수 있어요.';$('linkBody').textContent='링크를 갖고 있는 모든 사람이 기도 내용을 볼 수 있습니다. 공유에 꼭 주의해 주세요!';$('linkNote').textContent='보낸 링크는 설정 › 내가 보낸 링크에서 언제든 끌 수 있어요.';
-    $('linkGo').textContent='확인하고 링크 보내기';$('linkGo').disabled=false;$('linkGo').dataset.url='';$('linkCancel').textContent='취소';}
+    $('linkGo').textContent=isDesktop?'확인하고 링크 복사':'확인하고 링크 보내기';$('linkGo').disabled=false;$('linkGo').dataset.url='';$('linkCancel').textContent='취소';}
   else if(mode==='busy'){$('linkGo').textContent='링크 만드는 중…';$('linkGo').disabled=true;}
   else if(mode==='done'){$('linkIcon').textContent='♥';$('linkTitle').textContent='링크가 만들어졌어요';$('linkBody').textContent=url;$('linkNote').textContent='아래 버튼으로 카톡에 보내거나, 복사해서 붙여 넣으세요.';
-    $('linkGo').disabled=false;$('linkGo').textContent=navigator.share?'카톡 등으로 보내기':'링크 복사';$('linkGo').dataset.url=url;$('linkCancel').textContent=navigator.share?'링크 복사':'닫기';$('linkCancel').dataset.url=url;}
+    const sh=!isDesktop&&!!navigator.share;$('linkNote').textContent=sh?'아래 버튼을 누르고 카카오톡을 고르세요.':'카톡 대화창을 누르고 '+pasteKey+' 하면 붙어요.';
+    $('linkGo').disabled=false;$('linkGo').textContent=sh?'카카오톡으로 보내기':'링크 복사';$('linkGo').dataset.url=url;$('linkCancel').textContent=sh?'링크 복사':'닫기';$('linkCancel').dataset.url=url;}
 }
 async function cardImagesForLink(){
   await ensureFonts();pages=paginate(tpl);
@@ -1013,7 +1018,7 @@ $('linkBox').addEventListener('click',e=>{if(e.target.id==='linkBox'){$('linkBox
 $('linkGo').addEventListener('click',async()=>{
   const url=$('linkGo').dataset.url;
   if(url){const from=$('cFrom').value.trim();
-    if(navigator.share){try{await navigator.share({title:'기도 카드가 도착했어요',text:(from?from+'님이':'누군가')+' 당신을 위해 기도했어요 ♥',url});}catch(e){}}
+    if(!isDesktop&&navigator.share){try{await navigator.share({title:'[기도 알림] 당신을 위한 기도가 도착했습니다.',url});}catch(e){}}
     else{try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카톡에 붙여 넣으세요.');}catch(e){toast('주소를 길게 눌러 복사해 주세요.');}}
     return;}
   linkModal('busy');
@@ -1021,6 +1026,7 @@ $('linkGo').addEventListener('click',async()=>{
     await cloud.createCardLink(id,secret,imgs,from);
     const p=selPrayer();state.sentLinks=state.sentLinks||[];state.sentLinks.unshift({id,secret,who:p?p.who:'',date:todayStr()});state.sentLinks=state.sentLinks.slice(0,50);save();
     linkModal('done',CARD_BASE+id);
+    if(isDesktop){try{await navigator.clipboard.writeText(CARD_BASE+id);toast('링크를 복사했어요. 카톡에 '+pasteKey+' 하세요.');}catch(e){}}
   }catch(e){$('linkBox').classList.add('hide');toast(e&&e.message==='too big'?'카드가 너무 커서 링크를 못 만들었어요. 장 수를 줄여 주세요.':'링크를 만들지 못했어요. 잠시 뒤 다시 해 주세요.');}
 });
 function renderSent(){const ul=$('sentList');if(!ul)return;ul.textContent='';const L=(state.sentLinks||[]);$('sentEmpty').classList.toggle('hide',L.length>0);
